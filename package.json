@@ -1,0 +1,17 @@
+{
+  "name": "athar",
+  "version": "1.0.0",
+  "description": "CVE patch-residue engine: locate the commit that fixed a CVE, extract the change, re-run the vulnerability against both sides, and report whether the fix holds, is bypassable, or cannot be tested automatically.",
+  "type": "module",
+  "bin": { "athar": "bin/athar.mjs" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "bash demo/run-demo.sh"
+  },
+  "keywords": ["cve", "security", "patch", "regression", "vulnerability"],
+  "author": "Ahmed Karam Abdel-Fadil Al Mansouri",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}

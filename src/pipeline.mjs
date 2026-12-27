@@ -1,0 +1,259 @@
+import path from "node:path";
+import fs from "node:fs";
+import { fetchCve, searchCves } from "./nvd.mjs";
+import { ensureRepo, resolveRev, worktreeFor, commitInfo, tagsAt } from "./repo.mjs";
+import { commitsFromReferences, pullRequestsFromReferences, grepLog } from "./locate.mjs";
+import { parseCommit } from "./diff.mjs";
+import { classify } from "./classify.mjs";
+import { siblingScan } from "./siblings.mjs";
+import { runProbe, runSetup } from "./probe.mjs";
+import { findRecipe, recipesForRepo, allRecipes, repos } from "./recipes.mjs";
+import { ensureDir, nowIso } from "./util.mjs";
+
+export function makeContext(opts = {}) {
+  const cacheRoot = path.resolve(opts.cache || ".athar");
+  const ctx = {
+    cacheRoot,
+    workRoot: path.join(cacheRoot, "work"),
+    probeTimeout: opts.timeout || 20000,
+    offline: !!opts.offline,
+    refresh: !!opts.refresh,
+    quiet: !!opts.quiet,
+    log: opts.quiet ? () => {} : (msg) => process.stderr.write(`  ${msg}\n`),
+  };
+  ensureDir(ctx.workRoot);
+  return ctx;
+}
+
+export async function checkCve(cveId, { repo, ctx }) {
+  const cve = String(cveId).toUpperCase();
+  const recipe = findRecipe(cve);
+  const repoSlug = repo || recipe?.repo;
+  if (!repoSlug) throw new Error(`${cve}: no --repo given and no recipe knows which repository it belongs to`);
+  const record = await fetchCve(cve, { cacheDir: ctx.cacheRoot, offline: ctx.offline, log: ctx.log });
+  const repoDir = ensureRepo(repoSlug, ctx.cacheRoot, ctx.log);
+
+  const fromNvd = commitsFromReferences(record.references, repoSlug);
+  const pulls = pullRequestsFromReferences(record.references, repoSlug);
+  let fixCommit = null;
+  let fixSource = null;
+  const agreement = [];
+
+  if (recipe?.fix_commit) {
+    fixCommit = resolveRev(repoDir, recipe.fix_commit);
+    if (fixCommit) fixSource = "recipe-pin";
+  }
+  if (fromNvd.length) {
+    const resolved = resolveRev(repoDir, fromNvd[0].sha);
+    if (resolved) {
+      agreement.push({ source: "nvd-reference", sha: resolved });
+      if (!fixCommit) { fixCommit = resolved; fixSource = "nvd-reference"; }
+    }
+  }
+  if (!fixCommit) {
+    const g = grepLog(repoDir, cve);
+    if (g.length) {
+      const resolved = resolveRev(repoDir, g[0].sha);
+      if (resolved) { fixCommit = resolved; fixSource = "git-log-grep"; }
+    }
+  }
+
+  const base = {
+    cve,
+    repo: repoSlug,
+    generated_at: nowIso(),
+    nvd: {
+      description: record.description,
+      cvss: record.cvss,
+      cwes: record.cwes,
+      published: record.published,
+      reference_count: record.references.length,
+      pull_requests: pulls,
+    },
+    fix: null,
+    static: null,
+    dynamic: null,
+    verdict: "cannot_test",
+    reason: "",
+  };
+
+  if (!fixCommit) {
+    return {
+      ...base,
+      reason:
+        "no fix commit could be located: NVD references contain no commit for this repository, and no commit message in the cloned history mentions the CVE. A maintainer fix may exist under a different repository or in a private branch.",
+      locate: { nvd_commits: fromNvd, git_log: grepLog(repoDir, cve).slice(0, 5) },
+    };
+  }
+
+  const commit = commitInfo(repoDir, fixCommit);
+  const diff = parseCommit(repoDir, fixCommit);
+  const cls = classify({ cwes: record.cwes, diff, description: record.description });
+  const fixedTree = worktreeFor(repoDir, fixCommit, ctx.workRoot, { refresh: ctx.refresh });
+  const scan = siblingScan({ treeDir: fixedTree.dir, diff });
+
+  base.fix = {
+    commit: fixCommit,
+    short: fixCommit.slice(0, 12),
+    source: fixSource,
+    agreement,
+    subject: commit?.subject || null,
+    author: commit?.author || null,
+    date: commit?.date || null,
+    tags: tagsAt(repoDir, fixCommit),
+    stats: diff.stats,
+    fix_style: cls.fixStyle,
+    vuln_class: cls.vulnClass,
+    signals: cls.signals,
+    patch_evidence: cls.evidence,
+  };
+  base.static = scan;
+
+  const vulnRev = recipe?.vuln_commit || (commit?.parents?.[0] ? commit.parents[0] : `${fixCommit}^`);
+  const probes = recipe?.probes || [];
+  const dynamic = { vuln_commit: null, fixed_commit: fixCommit, probes: [], status: "not_configured" };
+  base.dynamic = dynamic;
+
+  if (!probes.length) {
+    base.verdict = "cannot_test";
+    base.reason =
+      "no dynamic harness exists for this CVE in this build. The fix commit, the changed code and the sibling candidates are reported, but nothing was executed, so the fix is neither confirmed nor refuted.";
+    return base;
+  }
+
+  const vulnTree = worktreeFor(repoDir, vulnRev, ctx.workRoot, { refresh: ctx.refresh });
+  dynamic.vuln_commit = vulnTree.sha;
+  dynamic.status = "ran";
+  const setupVuln = runSetup({ treeDir: vulnTree.dir, setup: recipe.setup, log: ctx.log });
+  const setupFixed = runSetup({ treeDir: fixedTree.dir, setup: recipe.setup, log: ctx.log });
+  dynamic.setup = { vuln: setupVuln.ok, fixed: setupFixed.ok };
+  if (!setupVuln.ok || !setupFixed.ok) {
+    dynamic.status = "setup_failed";
+    base.verdict = "cannot_test";
+    base.reason = `the per-commit setup step failed, so the probes could not run: ${(setupVuln.stderr || setupFixed.stderr || "").slice(0, 400)}`;
+    return base;
+  }
+
+  for (const probe of probes) {
+    const v = runProbe({ probe, lang: recipe.lang, treeDir: vulnTree.dir, timeoutMs: ctx.probeTimeout });
+    const f = runProbe({ probe, lang: recipe.lang, treeDir: fixedTree.dir, timeoutMs: ctx.probeTimeout });
+    dynamic.probes.push({ id: probe.id, note: probe.note || "", vuln: v, fixed: f });
+  }
+
+  const verdict = decide(dynamic.probes);
+  base.verdict = verdict.verdict;
+  base.reason = verdict.reason;
+  return base;
+}
+
+export function decide(probeRuns) {
+  const errored = probeRuns.filter((p) => p.vuln.error || p.fixed.error);
+  const reproduced = probeRuns.filter((p) => !p.vuln.error && p.vuln.triggered);
+  if (!reproduced.length) {
+    return {
+      verdict: "cannot_test",
+      reason: errored.length
+        ? `probe(s) failed to produce a verdict on both sides: ${errored.map((p) => p.id).join(", ")}`
+        : "the probe did not reproduce the vulnerability on the pre-fix commit, so this harness cannot say anything about the fix",
+    };
+  }
+  const still = reproduced.filter((p) => !p.fixed.error && p.fixed.triggered);
+  if (still.length) {
+    return {
+      verdict: "bypassable",
+      reason: `${still.length} of ${reproduced.length} reproducing probe(s) still trigger on the fix commit: ${still.map((p) => p.id).join(", ")}`,
+    };
+  }
+  return {
+    verdict: "fixed",
+    reason: `all ${reproduced.length} reproducing probe(s) stop triggering on the fix commit`,
+  };
+}
+
+export async function sweep({ repo, cves, ctx, discover = false, limit = 50, cross = true }) {
+  const repoSlug = repo;
+  const list = [];
+  if (cves?.length) {
+    for (const c of cves) list.push(String(c).toUpperCase());
+  } else {
+    for (const r of recipesForRepo(repoSlug)) list.push(r.cve);
+  }
+  if (discover) {
+    const found = await searchCves(repoSlug.split("/")[1], { cacheDir: ctx.cacheRoot, offline: ctx.offline, log: ctx.log });
+    const want = repoSlug.toLowerCase();
+    for (const row of found) {
+      if (row.refs.some((u) => u.toLowerCase().includes(`github.com/${want}`)) && !list.includes(row.id)) list.push(row.id);
+    }
+  }
+  const results = [];
+  for (const cve of list.slice(0, limit)) {
+    ctx.log(`checking ${cve}`);
+    try {
+      results.push(await checkCve(cve, { repo: repoSlug, ctx }));
+    } catch (e) {
+      results.push({ cve, repo: repoSlug, verdict: "cannot_test", reason: `error: ${e.message}`, error: true });
+    }
+  }
+
+  const residuals = cross ? await crossProbes(results, ctx) : [];
+
+  const ranked = results
+    .map((r) => ({ ...r, rank: rankOf(r, residuals) }))
+    .sort((a, b) => b.rank - a.rank || (b.nvd?.cvss?.score || 0) - (a.nvd?.cvss?.score || 0) || a.cve.localeCompare(b.cve));
+
+  return {
+    repo: repoSlug,
+    generated_at: nowIso(),
+    counts: {
+      total: results.length,
+      bypassable: results.filter((r) => r.verdict === "bypassable").length,
+      fixed: results.filter((r) => r.verdict === "fixed").length,
+      cannot_test: results.filter((r) => r.verdict === "cannot_test").length,
+      residuals: residuals.filter((r) => r.triggered).length,
+    },
+    residuals,
+    results: ranked,
+  };
+}
+
+function rankOf(r, residuals) {
+  if (r.verdict === "bypassable") return 3;
+  if (residuals.some((x) => x.applied_to_cve === r.cve && x.triggered)) return 3;
+  if (r.verdict === "fixed") return 2;
+  return 1;
+}
+
+async function crossProbes(results, ctx) {
+  const out = [];
+  const withProbes = results.filter((r) => r.dynamic?.probes?.length && r.dynamic.vuln_commit);
+  for (const target of results) {
+    if (!target.fix?.commit || !target.dynamic?.vuln_commit) continue;
+    for (const src of withProbes) {
+      if (src.cve === target.cve) continue;
+      if (src.fix?.vuln_class !== target.fix?.vuln_class) continue;
+      const recipe = findRecipe(src.cve);
+      if (!recipe) continue;
+      let tree;
+      try {
+        const repoDir = ensureRepo(target.repo, ctx.cacheRoot, ctx.log);
+        tree = worktreeFor(repoDir, target.fix.commit, ctx.workRoot);
+      } catch {
+        continue;
+      }
+      for (const probe of recipe.probes) {
+        const run = runProbe({ probe, lang: recipe.lang, treeDir: tree.dir, timeoutMs: ctx.probeTimeout });
+        out.push({
+          probe_from: src.cve,
+          probe_id: probe.id,
+          applied_to_cve: target.cve,
+          applied_to_fix: target.fix.short,
+          triggered: !!run.triggered,
+          detail: run.detail,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+export { allRecipes, repos };

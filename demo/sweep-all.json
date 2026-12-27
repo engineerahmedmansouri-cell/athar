@@ -1,0 +1,1127 @@
+{
+  "generated_at": "2026-12-27T12:12:09.359Z",
+  "repos": [
+    {
+      "repo": "minimistjs/minimist",
+      "generated_at": "2026-12-27T12:11:42.746Z",
+      "counts": {
+        "total": 2,
+        "bypassable": 0,
+        "fixed": 2,
+        "cannot_test": 0,
+        "residuals": 1
+      },
+      "residuals": [
+        {
+          "probe_from": "CVE-2021-44906",
+          "probe_id": "constructor-chain",
+          "applied_to_cve": "CVE-2020-7598",
+          "applied_to_fix": "38a4d1caead7",
+          "triggered": true,
+          "detail": "argv key _.constructor.constructor.prototype reached Function.prototype"
+        },
+        {
+          "probe_from": "CVE-2020-7598",
+          "probe_id": "constructor-prototype",
+          "applied_to_cve": "CVE-2021-44906",
+          "applied_to_fix": "c2b981977fa8",
+          "triggered": false,
+          "detail": "argv key constructor.prototype was rejected"
+        }
+      ],
+      "results": [
+        {
+          "cve": "CVE-2020-7598",
+          "repo": "minimistjs/minimist",
+          "generated_at": "2026-12-27T12:11:41.528Z",
+          "nvd": {
+            "description": "minimist before 1.2.2 could be tricked into adding or modifying properties of Object.prototype using a \"constructor\" or \"__proto__\" payload.",
+            "cvss": {
+              "score": 5.6,
+              "severity": "MEDIUM",
+              "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L",
+              "metric": "cvssMetricV31"
+            },
+            "cwes": [
+              "CWE-1321"
+            ],
+            "published": "2020-03-11T23:15:11.917",
+            "reference_count": 4,
+            "pull_requests": []
+          },
+          "fix": {
+            "commit": "38a4d1caead72ef99e824bb420a2528eec03d9ab",
+            "short": "38a4d1caead7",
+            "source": "recipe-pin",
+            "agreement": [],
+            "subject": "even more aggressive checks for protocol pollution",
+            "author": "substack",
+            "date": "2020-03-10T09:08:00-10:00",
+            "tags": [],
+            "stats": {
+              "files": 2,
+              "added": 13,
+              "removed": 5,
+              "test_files": [
+                "test/proto.js"
+              ],
+              "source_files": [
+                "index.js"
+              ]
+            },
+            "fix_style": "allowlist",
+            "vuln_class": "prototype-pollution",
+            "signals": [
+              "allowlist"
+            ],
+            "patch_evidence": {
+              "added_lines": 11,
+              "removed_lines": 3,
+              "sample_added": [
+                "        for (var i = 0; i < keys.length-1; i++) {",
+                "            var key = keys[i];",
+                "            if (key === '__proto__') return;",
+                "            if (o[key] === Object.prototype || o[key] === Number.prototype",
+                "                || o[key] === String.prototype) o[key] = {};",
+                "            if (o[key] === Array.prototype) o[key] = [];"
+              ],
+              "sample_removed": [
+                "        keys.slice(0,-1).forEach(function (key) {",
+                "            if (o[key] === {}.__proto__) o[key] = {};",
+                "        });"
+              ]
+            }
+          },
+          "static": {
+            "tokens": [
+              "__proto__"
+            ],
+            "candidates": [
+              {
+                "token": "__proto__",
+                "file": "index.js",
+                "line": 73,
+                "in_patched_file": true,
+                "snippet": "if (key === '__proto__') return;"
+              },
+              {
+                "token": "__proto__",
+                "file": "index.js",
+                "line": 82,
+                "in_patched_file": true,
+                "snippet": "if (key === '__proto__') return;"
+              }
+            ],
+            "total_hits": 2,
+            "scanned_files": 5
+          },
+          "dynamic": {
+            "vuln_commit": "13c01a5327736903704984b7f65616b8476850cc",
+            "fixed_commit": "38a4d1caead72ef99e824bb420a2528eec03d9ab",
+            "probes": [
+              {
+                "id": "constructor-prototype",
+                "note": "argv key constructor.prototype must not reach Object.prototype",
+                "vuln": {
+                  "triggered": true,
+                  "detail": "argv key constructor.prototype reached Object.prototype",
+                  "duration_ms": 23,
+                  "metrics": null
+                },
+                "fixed": {
+                  "triggered": false,
+                  "detail": "argv key constructor.prototype was rejected",
+                  "duration_ms": 19,
+                  "metrics": null
+                }
+              }
+            ],
+            "status": "ran",
+            "setup": {
+              "vuln": true,
+              "fixed": true
+            }
+          },
+          "verdict": "fixed",
+          "reason": "all 1 reproducing probe(s) stop triggering on the fix commit",
+          "rank": 3
+        },
+        {
+          "cve": "CVE-2021-44906",
+          "repo": "minimistjs/minimist",
+          "generated_at": "2026-12-27T12:11:42.153Z",
+          "nvd": {
+            "description": "Minimist <=1.2.5 is vulnerable to Prototype Pollution via file index.js, function setKey() (lines 69-95).",
+            "cvss": {
+              "score": 9.8,
+              "severity": "CRITICAL",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "metric": "cvssMetricV31"
+            },
+            "cwes": [
+              "CWE-1321"
+            ],
+            "published": "2022-03-17T16:15:07.510",
+            "reference_count": 12,
+            "pull_requests": []
+          },
+          "fix": {
+            "commit": "c2b981977fa834b223b408cfb860f933c9811e4d",
+            "short": "c2b981977fa8",
+            "source": "recipe-pin",
+            "agreement": [],
+            "subject": "isConstructorOrProto adapted from PR",
+            "author": "substack",
+            "date": "2022-03-21T16:45:18-10:00",
+            "tags": [],
+            "stats": {
+              "files": 1,
+              "added": 6,
+              "removed": 2,
+              "test_files": [],
+              "source_files": [
+                "index.js"
+              ]
+            },
+            "fix_style": "allowlist+type-check",
+            "vuln_class": "prototype-pollution",
+            "signals": [
+              "allowlist",
+              "type-check"
+            ],
+            "patch_evidence": {
+              "added_lines": 6,
+              "removed_lines": 2,
+              "sample_added": [
+                "            if (isConstructorOrProto(o, key)) return;",
+                "        if (isConstructorOrProto(o, key)) return;",
+                "",
+                "function isConstructorOrProto (obj, key) {",
+                "    return key === 'constructor' && typeof obj[key] === 'function' || key === '__proto__';",
+                "}"
+              ],
+              "sample_removed": [
+                "            if (key === '__proto__') return;",
+                "        if (key === '__proto__') return;"
+              ]
+            }
+          },
+          "static": {
+            "tokens": [
+              "__proto__"
+            ],
+            "candidates": [
+              {
+                "token": "__proto__",
+                "file": "index.js",
+                "line": 248,
+                "in_patched_file": true,
+                "snippet": "return key === 'constructor' && typeof obj[key] === 'function' || key === '__proto__';"
+              }
+            ],
+            "total_hits": 1,
+            "scanned_files": 5
+          },
+          "dynamic": {
+            "vuln_commit": "bc8ecee43875261f4f17eb20b1243d3ed15e70eb",
+            "fixed_commit": "c2b981977fa834b223b408cfb860f933c9811e4d",
+            "probes": [
+              {
+                "id": "constructor-chain",
+                "note": "argv key _.constructor.constructor.prototype must not reach Function.prototype",
+                "vuln": {
+                  "triggered": true,
+                  "detail": "argv key _.constructor.constructor.prototype reached Function.prototype",
+                  "duration_ms": 23,
+                  "metrics": null
+                },
+                "fixed": {
+                  "triggered": false,
+                  "detail": "argv key _.constructor.constructor.prototype was rejected",
+                  "duration_ms": 20,
+                  "metrics": null
+                }
+              }
+            ],
+            "status": "ran",
+            "setup": {
+              "vuln": true,
+              "fixed": true
+            }
+          },
+          "verdict": "fixed",
+          "reason": "all 1 reproducing probe(s) stop triggering on the fix commit",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "repo": "lodash/lodash",
+      "generated_at": "2026-12-27T12:11:45.206Z",
+      "counts": {
+        "total": 2,
+        "bypassable": 0,
+        "fixed": 2,
+        "cannot_test": 0,
+        "residuals": 0
+      },
+      "residuals": [],
+      "results": [
+        {
+          "cve": "CVE-2020-8203",
+          "repo": "lodash/lodash",
+          "generated_at": "2026-12-27T12:11:43.444Z",
+          "nvd": {
+            "description": "Prototype pollution attack when using _.zipObjectDeep in lodash before 4.17.20.",
+            "cvss": {
+              "score": 7.4,
+              "severity": "HIGH",
+              "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H",
+              "metric": "cvssMetricV31"
+            },
+            "cwes": [
+              "CWE-770",
+              "CWE-1321"
+            ],
+            "published": "2020-07-15T17:15:11.797",
+            "reference_count": 16,
+            "pull_requests": []
+          },
+          "fix": {
+            "commit": "c84fe82760fb2d3e03a63379b297a1cc1a2fce12",
+            "short": "c84fe82760fb",
+            "source": "recipe-pin",
+            "agreement": [],
+            "subject": "fix(zipObjectDeep): prototype pollution (#4759)",
+            "author": "Jakub Mikulas",
+            "date": "2020-07-02T23:47:49+02:00",
+            "tags": [],
+            "stats": {
+              "files": 2,
+              "added": 37,
+              "removed": 0,
+              "test_files": [
+                "test/test.js"
+              ],
+              "source_files": [
+                "lodash.js"
+              ]
+            },
+            "fix_style": "allowlist",
+            "vuln_class": "resource-exhaustion",
+            "signals": [
+              "allowlist"
+            ],
+            "patch_evidence": {
+              "added_lines": 4,
+              "removed_lines": 0,
+              "sample_added": [
+                "        if (key === '__proto__' || key === 'constructor' || key === 'prototype') {",
+                "          return object;",
+                "        }",
+                ""
+              ],
+              "sample_removed": []
+            }
+          },
+          "static": {
+            "tokens": [],
+            "candidates": [],
+            "scanned_files": 0,
+            "note": "no recognisable sink in the removed lines"
+          },
+          "dynamic": {
+            "vuln_commit": "e7b28ea6cb17b4ca021e7c9d66218c8c89782f32",
+            "fixed_commit": "c84fe82760fb2d3e03a63379b297a1cc1a2fce12",
+            "probes": [
+              {
+                "id": "zipobjectdeep-proto",
+                "note": "__proto__ path in zipObjectDeep must not reach Object.prototype",
+                "vuln": {
+                  "triggered": true,
+                  "detail": "__proto__ path polluted Object.prototype",
+                  "duration_ms": 31,
+                  "metrics": null
+                },
+                "fixed": {
+                  "triggered": false,
+                  "detail": "__proto__ path was blocked",
+                  "duration_ms": 31,
+                  "metrics": null
+                }
+              }
+            ],
+            "status": "ran",
+            "setup": {
+              "vuln": true,
+              "fixed": true
+            }
+          },
+          "verdict": "fixed",
+          "reason": "all 1 reproducing probe(s) stop triggering on the fix commit",
+          "rank": 2
+        },
+        {
+          "cve": "CVE-2021-23337",
+          "repo": "lodash/lodash",
+          "generated_at": "2026-12-27T12:11:44.474Z",
+          "nvd": {
+            "description": "Lodash versions prior to 4.17.21 are vulnerable to Command Injection via the template function.",
+            "cvss": {
+              "score": 7.2,
+              "severity": "HIGH",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+              "metric": "cvssMetricV31"
+            },
+            "cwes": [
+              "CWE-94"
+            ],
+            "published": "2021-02-15T13:15:12.560",
+            "reference_count": 26,
+            "pull_requests": []
+          },
+          "fix": {
+            "commit": "3469357cff396a26c363f8c1b5a91dde28ba4b1c",
+            "short": "3469357cff39",
+            "source": "recipe-pin",
+            "agreement": [],
+            "subject": "Prevent command injection through `_.template`'s `variable` option",
+            "author": "Christophe Coevoet",
+            "date": "2021-02-17T12:33:19+01:00",
+            "tags": [],
+            "stats": {
+              "files": 2,
+              "added": 28,
+              "removed": 1,
+              "test_files": [
+                "test/test.js"
+              ],
+              "source_files": [
+                "lodash.js"
+              ]
+            },
+            "fix_style": "unclassified",
+            "vuln_class": "code-injection",
+            "signals": [],
+            "patch_evidence": {
+              "added_lines": 20,
+              "removed_lines": 1,
+              "sample_added": [
+                "      FUNC_ERROR_TEXT = 'Expected a function',",
+                "      INVALID_TEMPL_VAR_ERROR_TEXT = 'Invalid `variable` option passed into `_.template`';",
+                "  /**",
+                "   * Used to validate the `validate` option in `_.template` variable.",
+                "   *",
+                "   * Forbids characters which could potentially change the meaning of the function argument definition:"
+              ],
+              "sample_removed": [
+                "      FUNC_ERROR_TEXT = 'Expected a function';"
+              ]
+            }
+          },
+          "static": {
+            "tokens": [],
+            "candidates": [],
+            "scanned_files": 0,
+            "note": "no recognisable sink in the removed lines"
+          },
+          "dynamic": {
+            "vuln_commit": "ded9bc66583ed0b4e3b7dc906206d40757b4a90a",
+            "fixed_commit": "3469357cff396a26c363f8c1b5a91dde28ba4b1c",
+            "probes": [
+              {
+                "id": "template-variable-injection",
+                "note": "code in the variable option must not run",
+                "vuln": {
+                  "triggered": true,
+                  "detail": "code in the variable option executed",
+                  "duration_ms": 35,
+                  "metrics": null
+                },
+                "fixed": {
+                  "triggered": false,
+                  "detail": "variable option rejected (Invalid `variable` option passed into `_.template`)",
+                  "duration_ms": 33,
+                  "metrics": null
+                }
+              }
+            ],
+            "status": "ran",
+            "setup": {
+              "vuln": true,
+              "fixed": true
+            }
+          },
+          "verdict": "fixed",
+          "reason": "all 1 reproducing probe(s) stop triggering on the fix commit",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "repo": "chalk/ansi-regex",
+      "generated_at": "2026-12-27T12:11:51.161Z",
+      "counts": {
+        "total": 1,
+        "bypassable": 0,
+        "fixed": 1,
+        "cannot_test": 0,
+        "residuals": 0
+      },
+      "residuals": [],
+      "results": [
+        {
+          "cve": "CVE-2021-3807",
+          "repo": "chalk/ansi-regex",
+          "generated_at": "2026-12-27T12:11:45.638Z",
+          "nvd": {
+            "description": "ansi-regex is vulnerable to Inefficient Regular Expression Complexity",
+            "cvss": {
+              "score": 7.5,
+              "severity": "HIGH",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "metric": "cvssMetricV31"
+            },
+            "cwes": [
+              "CWE-1333"
+            ],
+            "published": "2021-09-17T07:15:09.273",
+            "reference_count": 8,
+            "pull_requests": []
+          },
+          "fix": {
+            "commit": "8d1d7cdb586269882c4bdc1b7325d0c58c8f76f9",
+            "short": "8d1d7cdb5862",
+            "source": "recipe-pin",
+            "agreement": [
+              {
+                "source": "nvd-reference",
+                "sha": "8d1d7cdb586269882c4bdc1b7325d0c58c8f76f9"
+              }
+            ],
+            "subject": "Fix potential ReDoS (#37)",
+            "author": "Yeting Li",
+            "date": "2021-09-11T04:23:24+08:00",
+            "tags": [],
+            "stats": {
+              "files": 1,
+              "added": 1,
+              "removed": 1,
+              "test_files": [],
+              "source_files": [
+                "index.js"
+              ]
+            },
+            "fix_style": "unclassified",
+            "vuln_class": "redos",
+            "signals": [],
+            "patch_evidence": {
+              "added_lines": 1,
+              "removed_lines": 1,
+              "sample_added": [
+                "\t    '[\\\\u001B\\\\u009B][[\\\\]()#;?]*(?:(?:(?:(?:;[-a-zA-Z\\\\d\\\\/#&.:=?%@~_]+)*|[a-zA-Z\\\\d]+(?:;[-a-zA-Z\\\\d\\\\/#&.:=?%@~_]*)*)?\\\\u0007)',"
+              ],
+              "sample_removed": [
+                "\t\t'[\\\\u001B\\\\u009B][[\\\\]()#;?]*(?:(?:(?:[a-zA-Z\\\\d]*(?:;[-a-zA-Z\\\\d\\\\/#&.:=?%@~_]*)*)?\\\\u0007)',"
+              ]
+            }
+          },
+          "static": {
+            "tokens": [],
+            "candidates": [],
+            "scanned_files": 0,
+            "note": "no recognisable sink in the removed lines"
+          },
+          "dynamic": {
+            "vuln_commit": "c1b5e45f7c65a332ffb03ac8e5804ad37c579cdc",
+            "fixed_commit": "8d1d7cdb586269882c4bdc1b7325d0c58c8f76f9",
+            "probes": [
+              {
+                "id": "escape-sequence-redos",
+                "note": "time budget on a crafted escape sequence",
+                "vuln": {
+                  "triggered": true,
+                  "detail": "regex took 4229 ms on 50000 repeats (super-linear)",
+                  "duration_ms": 5046,
+                  "metrics": {
+                    "worst_ms": 4229,
+                    "repeats": 50000
+                  }
+                },
+                "fixed": {
+                  "triggered": false,
+                  "detail": "regex stayed under 1500 ms up to 40000 repeats (worst 1 ms)",
+                  "duration_ms": 25,
+                  "metrics": {
+                    "worst_ms": 1,
+                    "repeats": 100000
+                  }
+                }
+              }
+            ],
+            "status": "ran",
+            "setup": {
+              "vuln": true,
+              "fixed": true
+            }
+          },
+          "verdict": "fixed",
+          "reason": "all 1 reproducing probe(s) stop triggering on the fix commit",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "repo": "npm/node-semver",
+      "generated_at": "2026-12-27T12:12:04.822Z",
+      "counts": {
+        "total": 1,
+        "bypassable": 0,
+        "fixed": 1,
+        "cannot_test": 0,
+        "residuals": 0
+      },
+      "residuals": [],
+      "results": [
+        {
+          "cve": "CVE-2022-25883",
+          "repo": "npm/node-semver",
+          "generated_at": "2026-12-27T12:11:51.849Z",
+          "nvd": {
+            "description": "Versions of the package semver before 7.5.2 are vulnerable to Regular Expression Denial of Service (ReDoS) via the function new Range, when untrusted user data is provided as a range.\r\r\r",
+            "cvss": {
+              "score": 5.3,
+              "severity": "MEDIUM",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+              "metric": "cvssMetricV31"
+            },
+            "cwes": [
+              "CWE-1333"
+            ],
+            "published": "2023-06-21T05:15:09.060",
+            "reference_count": 13,
+            "pull_requests": [
+              {
+                "number": 564,
+                "url": "https://github.com/npm/node-semver/pull/564"
+              },
+              {
+                "number": 564,
+                "url": "https://github.com/npm/node-semver/pull/564"
+              }
+            ]
+          },
+          "fix": {
+            "commit": "717534ee353682f3bcf33e60a8af4292626d4441",
+            "short": "717534ee3536",
+            "source": "recipe-pin",
+            "agreement": [
+              {
+                "source": "nvd-reference",
+                "sha": "717534ee353682f3bcf33e60a8af4292626d4441"
+              }
+            ],
+            "subject": "fix: better handling of whitespace (#564)",
+            "author": "Luke Karrys",
+            "date": "2023-06-15T12:21:14-07:00",
+            "tags": [],
+            "stats": {
+              "files": 9,
+              "added": 136,
+              "removed": 72,
+              "test_files": [
+                "test/integration/whitespace.js",
+                "test/internal/re.js",
+                "test/map.js"
+              ],
+              "source_files": [
+                "classes/comparator.js",
+                "classes/range.js",
+                "classes/semver.js",
+                "functions/coerce.js",
+                "internal/re.js",
+                "package.json"
+              ]
+            },
+            "fix_style": "regex-tightened+dependency-pin",
+            "vuln_class": "redos",
+            "signals": [
+              "regex-tightened",
+              "dependency-pin"
+            ],
+            "patch_evidence": {
+              "added_lines": 53,
+              "removed_lines": 31,
+              "sample_added": [
+                "    comp = comp.trim().split(/\\s+/).join(' ')",
+                "const { safeRe: re, t } = require('../internal/re')",
+                "    // First reduce all whitespace as much as possible so we do not have to rely",
+                "    // on potentially slow regexes like \\s*. This is then stored and used for",
+                "    // future error messages as well.",
+                "      .trim()"
+              ],
+              "sample_removed": [
+                "const { re, t } = require('../internal/re')",
+                "    // First, split based on boolean or ||",
+                "    this.set = range",
+                "      .map(r => this.parseRange(r.trim()))",
+                "      throw new TypeError(`Invalid SemVer Range: ${range}`)",
+                "      .map((comps) => {"
+              ]
+            }
+          },
+          "static": {
+            "tokens": [],
+            "candidates": [],
+            "scanned_files": 0,
+            "note": "no recognisable sink in the removed lines"
+          },
+          "dynamic": {
+            "vuln_commit": "2f738e9a70d9b9468b7b69e9ed3e12418725c650",
+            "fixed_commit": "717534ee353682f3bcf33e60a8af4292626d4441",
+            "probes": [
+              {
+                "id": "range-whitespace-redos",
+                "note": "validRange on a caret range padded with spaces",
+                "vuln": {
+                  "triggered": true,
+                  "detail": "validRange took 3300 ms on 100000 padding spaces (super-linear)",
+                  "duration_ms": 4305,
+                  "metrics": {
+                    "worst_ms": 3300,
+                    "spaces": 100000
+                  }
+                },
+                "fixed": {
+                  "triggered": false,
+                  "detail": "validRange stayed under 1500 ms up to 100000 spaces (worst 2 ms)",
+                  "duration_ms": 35,
+                  "metrics": {
+                    "worst_ms": 2,
+                    "spaces": 5000
+                  }
+                }
+              }
+            ],
+            "status": "ran",
+            "setup": {
+              "vuln": true,
+              "fixed": true
+            }
+          },
+          "verdict": "fixed",
+          "reason": "all 1 reproducing probe(s) stop triggering on the fix commit",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "repo": "json5/json5",
+      "generated_at": "2026-12-27T12:12:05.890Z",
+      "counts": {
+        "total": 1,
+        "bypassable": 0,
+        "fixed": 1,
+        "cannot_test": 0,
+        "residuals": 0
+      },
+      "residuals": [],
+      "results": [
+        {
+          "cve": "CVE-2022-46175",
+          "repo": "json5/json5",
+          "generated_at": "2026-12-27T12:12:05.372Z",
+          "nvd": {
+            "description": "JSON5 is an extension to the popular JSON file format that aims to be easier to write and maintain by hand (e.g. for config files). The `parse` method of the JSON5 library before and including versions 1.0.1 and 2.2.1 does not restrict parsing of keys named `__proto__`, allowing specially crafted strings to pollute the prototype of the resulting object. This vulnerability pollutes the prototype of the object returned by `JSON5.parse` and not the global Object prototype, which is the commonly understood definition of Prototype Pollution. However, polluting the prototype of a single object can have significant security impact for an application if the object is later used in trusted operations. This vulnerability could allow an attacker to set arbitrary and unexpected keys on the object returned from `JSON5.parse`. The actual impact will depend on how applications utilize the returned object and how they filter unwanted keys, but could include denial of service, cross-site scripting, elevation of privilege, and in extreme cases, remote code execution. `JSON5.parse` should restrict parsing of `__proto__` keys when parsing JSON strings to objects. As a point of reference, the `JSON.parse` method included in JavaScript ignores `__proto__` keys. Simply changing `JSON5.parse` to `JSON.parse` in the examples above mitigates this vulnerability. This vulnerability is patched in json5 versions 1.0.2, 2.2.2, and later.",
+            "cvss": {
+              "score": 7.1,
+              "severity": "HIGH",
+              "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:L/A:H",
+              "metric": "cvssMetricV31"
+            },
+            "cwes": [
+              "CWE-1321"
+            ],
+            "published": "2022-12-24T04:15:08.787",
+            "reference_count": 12,
+            "pull_requests": [
+              {
+                "number": 298,
+                "url": "https://github.com/json5/json5/pull/298"
+              },
+              {
+                "number": 298,
+                "url": "https://github.com/json5/json5/pull/298"
+              }
+            ]
+          },
+          "fix": {
+            "commit": "7774c1097993bc3ce9f0ac4b722a32bf7d6871c8",
+            "short": "7774c1097993",
+            "source": "recipe-pin",
+            "agreement": [],
+            "subject": "fix: add __proto__ to objects and arrays",
+            "author": "Jordan Tucker",
+            "date": "2022-12-15T21:16:27-06:00",
+            "tags": [],
+            "stats": {
+              "files": 3,
+              "added": 45,
+              "removed": 7,
+              "test_files": [
+                "test/parse.js"
+              ],
+              "source_files": [
+                "CHANGELOG.md",
+                "lib/parse.js"
+              ]
+            },
+            "fix_style": "allowlist+scheme-check",
+            "vuln_class": "prototype-pollution",
+            "signals": [
+              "allowlist",
+              "scheme-check"
+            ],
+            "patch_evidence": {
+              "added_lines": 38,
+              "removed_lines": 7,
+              "sample_added": [
+                "- Fix: Properties with the name `__proto__` are added to objects and arrays.",
+                "  ([#199])",
+                "",
+                "[#199]: https://github.com/json5/json5/issues/199",
+                "        if (Array.isArray(value)) {",
+                "            for (let i = 0; i < value.length; i++) {"
+              ],
+              "sample_removed": [
+                "        for (const key in value) {",
+                "            const replacement = internalize(value, key, reviver)",
+                "            if (replacement === undefined) {",
+                "                delete value[key]",
+                "            } else {",
+                "                value[key] = replacement"
+              ]
+            }
+          },
+          "static": {
+            "tokens": [],
+            "candidates": [],
+            "scanned_files": 0,
+            "note": "no recognisable sink in the removed lines"
+          },
+          "dynamic": {
+            "vuln_commit": "edde30abd8b22facf2c06c72586b9f6edf12700d",
+            "fixed_commit": "7774c1097993bc3ce9f0ac4b722a32bf7d6871c8",
+            "probes": [
+              {
+                "id": "parse-proto-own-key",
+                "note": "parsed __proto__ must be an own key, not the prototype",
+                "vuln": {
+                  "triggered": true,
+                  "detail": "parsed object inherited __proto__ payload (no own __proto__ key)",
+                  "duration_ms": 23,
+                  "metrics": null
+                },
+                "fixed": {
+                  "triggered": false,
+                  "detail": "__proto__ handled as an own key (inherited=false, own=true)",
+                  "duration_ms": 25,
+                  "metrics": null
+                }
+              }
+            ],
+            "status": "ran",
+            "setup": {
+              "vuln": true,
+              "fixed": true
+            }
+          },
+          "verdict": "fixed",
+          "reason": "all 1 reproducing probe(s) stop triggering on the fix commit",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "repo": "psf/requests",
+      "generated_at": "2026-12-27T12:12:07.410Z",
+      "counts": {
+        "total": 1,
+        "bypassable": 0,
+        "fixed": 1,
+        "cannot_test": 0,
+        "residuals": 0
+      },
+      "residuals": [],
+      "results": [
+        {
+          "cve": "CVE-2023-32681",
+          "repo": "psf/requests",
+          "generated_at": "2026-12-27T12:12:06.516Z",
+          "nvd": {
+            "description": "Requests is a HTTP library. Since Requests 2.3.0, Requests has been leaking Proxy-Authorization headers to destination servers when redirected to an HTTPS endpoint. This is a product of how we use `rebuild_proxies` to reattach the `Proxy-Authorization` header to requests. For HTTP connections sent through the tunnel, the proxy will identify the header in the request itself and remove it prior to forwarding to the destination server. However when sent over HTTPS, the `Proxy-Authorization` header must be sent in the CONNECT request as the proxy has no visibility into the tunneled request. This results in Requests forwarding proxy credentials to the destination server unintentionally, allowing a malicious actor to potentially exfiltrate sensitive information. This issue has been patched in version 2.31.0.",
+            "cvss": {
+              "score": 6.1,
+              "severity": "MEDIUM",
+              "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:N/A:N",
+              "metric": "cvssMetricV31"
+            },
+            "cwes": [
+              "CWE-200"
+            ],
+            "published": "2023-05-26T18:15:14.147",
+            "reference_count": 14,
+            "pull_requests": []
+          },
+          "fix": {
+            "commit": "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
+            "short": "74ea7cf7a6a2",
+            "source": "recipe-pin",
+            "agreement": [
+              {
+                "source": "nvd-reference",
+                "sha": "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5"
+              }
+            ],
+            "subject": "Merge pull request from GHSA-j8r2-6x86-q33q",
+            "author": "Nate Prewitt",
+            "date": "2023-05-22T08:08:57-07:00",
+            "tags": [],
+            "stats": {
+              "files": 2,
+              "added": 23,
+              "removed": 1,
+              "test_files": [
+                "tests/test_requests.py"
+              ],
+              "source_files": [
+                "requests/sessions.py"
+              ]
+            },
+            "fix_style": "scheme-check",
+            "vuln_class": "credential-leak",
+            "signals": [
+              "scheme-check"
+            ],
+            "patch_evidence": {
+              "added_lines": 3,
+              "removed_lines": 1,
+              "sample_added": [
+                "        # urllib3 handles proxy authorization for us in the standard adapter.",
+                "        # Avoid appending this to TLS tunneled requests where it may be leaked.",
+                "        if not scheme.startswith('https') and username and password:"
+              ],
+              "sample_removed": [
+                "        if username and password:"
+              ]
+            }
+          },
+          "static": {
+            "tokens": [],
+            "candidates": [],
+            "scanned_files": 0,
+            "note": "no recognisable sink in the removed lines"
+          },
+          "dynamic": {
+            "vuln_commit": "302225334678490ec66b3614a9dddb8a02c5f4fe",
+            "fixed_commit": "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
+            "probes": [
+              {
+                "id": "proxy-auth-on-https",
+                "note": "Proxy-Authorization must not be attached to HTTPS requests",
+                "vuln": {
+                  "triggered": true,
+                  "detail": "Proxy-Authorization was added to an HTTPS request (credentials would travel to the origin)",
+                  "duration_ms": 95,
+                  "metrics": null
+                },
+                "fixed": {
+                  "triggered": false,
+                  "detail": "Proxy-Authorization was not added to the HTTPS request",
+                  "duration_ms": 92,
+                  "metrics": null
+                }
+              }
+            ],
+            "status": "ran",
+            "setup": {
+              "vuln": true,
+              "fixed": true
+            }
+          },
+          "verdict": "fixed",
+          "reason": "all 1 reproducing probe(s) stop triggering on the fix commit",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "repo": "pallets/jinja",
+      "generated_at": "2026-12-27T12:12:08.823Z",
+      "counts": {
+        "total": 1,
+        "bypassable": 0,
+        "fixed": 1,
+        "cannot_test": 0,
+        "residuals": 0
+      },
+      "residuals": [],
+      "results": [
+        {
+          "cve": "CVE-2024-22195",
+          "repo": "pallets/jinja",
+          "generated_at": "2026-12-27T12:12:07.989Z",
+          "nvd": {
+            "description": "Jinja is an extensible templating engine. Special placeholders in the template allow writing code similar to Python syntax. It is possible to inject arbitrary HTML attributes into the rendered HTML template, potentially leading to Cross-Site Scripting (XSS). The Jinja `xmlattr` filter can be abused to inject arbitrary HTML attribute keys and values, bypassing the auto escaping mechanism and potentially leading to XSS. It may also be possible to bypass attribute validation checks if they are blacklist-based.",
+            "cvss": {
+              "score": 5.4,
+              "severity": "MEDIUM",
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N",
+              "metric": "cvssMetricV31"
+            },
+            "cwes": [
+              "CWE-79"
+            ],
+            "published": "2024-01-11T03:15:11.200",
+            "reference_count": 13,
+            "pull_requests": []
+          },
+          "fix": {
+            "commit": "7dd3680e6eea0d77fde024763657aa4d884ddb23",
+            "short": "7dd3680e6eea",
+            "source": "recipe-pin",
+            "agreement": [],
+            "subject": "xmlattr filter disallows keys with spaces",
+            "author": "Calum Hutton",
+            "date": "2023-10-26T12:08:53+01:00",
+            "tags": [],
+            "stats": {
+              "files": 3,
+              "added": 28,
+              "removed": 7,
+              "test_files": [
+                "tests/test_filters.py"
+              ],
+              "source_files": [
+                "CHANGES.rst",
+                "src/jinja2/filters.py"
+              ]
+            },
+            "fix_style": "allowlist+escaping+regex-tightened",
+            "vuln_class": "xss",
+            "signals": [
+              "allowlist",
+              "escaping",
+              "regex-tightened",
+              "key-validation",
+              "type-check",
+              "dependency-pin"
+            ],
+            "patch_evidence": {
+              "added_lines": 22,
+              "removed_lines": 7,
+              "sample_added": [
+                "-   ``xmlattr`` filter does not allow keys with spaces. GHSA-h5c8-rqwp-cp95",
+                "_space_re = re.compile(r\"\\s\", flags=re.ASCII)",
+                "",
+                "",
+                "",
+                "    If any key contains a space, this fails with a ``ValueError``. Values that"
+              ],
+              "sample_removed": [
+                "    All values that are neither `none` nor `undefined` are automatically",
+                "    escaped:",
+                "    rv = \" \".join(",
+                "        f'{escape(key)}=\"{escape(value)}\"'",
+                "        for key, value in d.items()",
+                "        if value is not None and not isinstance(value, Undefined)"
+              ]
+            }
+          },
+          "static": {
+            "tokens": [],
+            "candidates": [],
+            "scanned_files": 0,
+            "note": "no recognisable sink in the removed lines"
+          },
+          "dynamic": {
+            "vuln_commit": "d84a1743e4158733222105ff3b9c9d5da108868f",
+            "fixed_commit": "7dd3680e6eea0d77fde024763657aa4d884ddb23",
+            "probes": [
+              {
+                "id": "xmlattr-space-key",
+                "note": "a key containing a space must not break out of the attribute",
+                "vuln": {
+                  "triggered": true,
+                  "detail": "attribute injection possible: '<div  a b=\"c\"></div>'",
+                  "duration_ms": 80,
+                  "metrics": null
+                },
+                "fixed": {
+                  "triggered": false,
+                  "detail": "key with a space rejected (ValueError: Spaces are not allowed in attributes: 'a b')",
+                  "duration_ms": 77,
+                  "metrics": null
+                }
+              }
+            ],
+            "status": "ran",
+            "setup": {
+              "vuln": true,
+              "fixed": true
+            }
+          },
+          "verdict": "fixed",
+          "reason": "all 1 reproducing probe(s) stop triggering on the fix commit",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "repo": "tlsfuzzer/python-ecdsa",
+      "generated_at": "2026-12-27T12:12:09.359Z",
+      "counts": {
+        "total": 1,
+        "bypassable": 0,
+        "fixed": 0,
+        "cannot_test": 1,
+        "residuals": 0
+      },
+      "residuals": [],
+      "results": [
+        {
+          "cve": "CVE-2024-23342",
+          "repo": "tlsfuzzer/python-ecdsa",
+          "generated_at": "2026-12-27T12:12:09.353Z",
+          "nvd": {
+            "description": "The `ecdsa` PyPI package is a pure Python implementation of ECC (Elliptic Curve Cryptography) with support for ECDSA (Elliptic Curve Digital Signature Algorithm), EdDSA (Edwards-curve Digital Signature Algorithm) and ECDH (Elliptic Curve Diffie-Hellman). Versions 0.18.0 and prior are vulnerable to the Minerva attack. As of time of publication, no known patched version exists.",
+            "cvss": {
+              "score": 7.4,
+              "severity": "HIGH",
+              "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+              "metric": "cvssMetricV31"
+            },
+            "cwes": [
+              "CWE-203",
+              "CWE-208",
+              "CWE-385"
+            ],
+            "published": "2024-01-23T00:15:26.397",
+            "reference_count": 8,
+            "pull_requests": []
+          },
+          "fix": null,
+          "static": null,
+          "dynamic": null,
+          "verdict": "cannot_test",
+          "reason": "no fix commit could be located: NVD references contain no commit for this repository, and no commit message in the cloned history mentions the CVE. A maintainer fix may exist under a different repository or in a private branch.",
+          "locate": {
+            "nvd_commits": [],
+            "git_log": []
+          },
+          "rank": 1
+        }
+      ]
+    }
+  ]
+}
