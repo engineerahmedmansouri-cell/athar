@@ -171,7 +171,7 @@ A recipe is one JSON file in `recipes/`:
 - **The probe is the attack.** If a probe is weak, `fixed` means little. Each probe is a few dozen readable lines precisely so it can be argued with.
 - **Compiled projects are out of scope for v1.** Everything here runs from source in Node or Python; C/C++ projects need a build recipe per commit and are not covered.
 - **Sibling candidates are not findings.** The token scan points at code worth reading; it does not prove the same flaw lives there.
-- **NVD is the only CVE source.** Without an API key the public endpoint is rate limited (roughly 5 requests per 30 seconds); records are cached, so sweeps are cheap after the first run.
+- **Resolution order:** OSV first, then NVD, then a commit-message search in the clone. Without an API key, the public endpoint is rate limited (roughly 5 requests per 30 seconds); records are cached, so sweeps are cheap after the first run.
 - **No claims about the fix being complete.** A `fixed` verdict covers the payloads in the probe, nothing else.
 
 ## Licence
