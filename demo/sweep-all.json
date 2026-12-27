@@ -1,15 +1,16 @@
 {
-  "generated_at": "2026-12-27T12:12:09.359Z",
+  "generated_at": "2026-12-27T13:25:07.208Z",
   "repos": [
     {
       "repo": "minimistjs/minimist",
-      "generated_at": "2026-12-27T12:11:42.746Z",
+      "generated_at": "2026-12-27T13:24:50.287Z",
       "counts": {
         "total": 2,
         "bypassable": 0,
         "fixed": 2,
         "cannot_test": 0,
-        "residuals": 1
+        "residuals": 1,
+        "variants": 0
       },
       "residuals": [
         {
@@ -33,7 +34,7 @@
         {
           "cve": "CVE-2020-7598",
           "repo": "minimistjs/minimist",
-          "generated_at": "2026-12-27T12:11:41.528Z",
+          "generated_at": "2026-12-27T13:24:49.924Z",
           "nvd": {
             "description": "minimist before 1.2.2 could be tricked into adding or modifying properties of Object.prototype using a \"constructor\" or \"__proto__\" payload.",
             "cvss": {
@@ -49,10 +50,32 @@
             "reference_count": 4,
             "pull_requests": []
           },
+          "osv": {
+            "id": "CVE-2020-7598",
+            "aliases": [
+              "GHSA-vh95-rmgr-6w4m"
+            ],
+            "summary": "",
+            "fixed_versions": [],
+            "commit_refs": 0,
+            "cwes": []
+          },
+          "resolution": {
+            "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
+            "candidates": [
+              "recipe-pin:38a4d1caead7"
+            ]
+          },
           "fix": {
             "commit": "38a4d1caead72ef99e824bb420a2528eec03d9ab",
             "short": "38a4d1caead7",
             "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
             "agreement": [],
             "subject": "even more aggressive checks for protocol pollution",
             "author": "substack",
@@ -90,7 +113,8 @@
                 "            if (o[key] === {}.__proto__) o[key] = {};",
                 "        });"
               ]
-            }
+            },
+            "lang": "js"
           },
           "static": {
             "tokens": [
@@ -115,6 +139,39 @@
             "total_hits": 2,
             "scanned_files": 5
           },
+          "variants": {
+            "engine": "js-scope-scan",
+            "pattern": {
+              "sinks": [
+                "__proto__",
+                "key"
+              ],
+              "guards": [
+                "length",
+                "Object",
+                "prototype",
+                "Number",
+                "String",
+                "Array"
+              ],
+              "patched_files": [
+                "index.js",
+                "test/proto.js"
+              ],
+              "dropped_sinks": [
+                "slice",
+                "forEach",
+                "keys"
+              ],
+              "functions_scanned": 3
+            },
+            "total": 0,
+            "candidates": [],
+            "engine_error": null,
+            "semgrep": {
+              "available": false
+            }
+          },
           "dynamic": {
             "vuln_commit": "13c01a5327736903704984b7f65616b8476850cc",
             "fixed_commit": "38a4d1caead72ef99e824bb420a2528eec03d9ab",
@@ -125,13 +182,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "argv key constructor.prototype reached Object.prototype",
-                  "duration_ms": 23,
+                  "duration_ms": 22,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "argv key constructor.prototype was rejected",
-                  "duration_ms": 19,
+                  "duration_ms": 21,
                   "metrics": null
                 }
               }
@@ -149,7 +206,7 @@
         {
           "cve": "CVE-2021-44906",
           "repo": "minimistjs/minimist",
-          "generated_at": "2026-12-27T12:11:42.153Z",
+          "generated_at": "2026-12-27T13:24:50.100Z",
           "nvd": {
             "description": "Minimist <=1.2.5 is vulnerable to Prototype Pollution via file index.js, function setKey() (lines 69-95).",
             "cvss": {
@@ -165,10 +222,32 @@
             "reference_count": 12,
             "pull_requests": []
           },
+          "osv": {
+            "id": "CVE-2021-44906",
+            "aliases": [
+              "GHSA-xvch-5gv4-984h"
+            ],
+            "summary": "",
+            "fixed_versions": [],
+            "commit_refs": 0,
+            "cwes": []
+          },
+          "resolution": {
+            "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
+            "candidates": [
+              "recipe-pin:c2b981977fa8"
+            ]
+          },
           "fix": {
             "commit": "c2b981977fa834b223b408cfb860f933c9811e4d",
             "short": "c2b981977fa8",
             "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
             "agreement": [],
             "subject": "isConstructorOrProto adapted from PR",
             "author": "substack",
@@ -204,7 +283,8 @@
                 "            if (key === '__proto__') return;",
                 "        if (key === '__proto__') return;"
               ]
-            }
+            },
+            "lang": "js"
           },
           "static": {
             "tokens": [
@@ -222,6 +302,31 @@
             "total_hits": 1,
             "scanned_files": 5
           },
+          "variants": {
+            "engine": "js-scope-scan",
+            "pattern": {
+              "sinks": [
+                "__proto__",
+                "key"
+              ],
+              "guards": [
+                "isConstructorOrProto",
+                "obj",
+                "constructor"
+              ],
+              "patched_files": [
+                "index.js"
+              ],
+              "dropped_sinks": [],
+              "functions_scanned": 4
+            },
+            "total": 0,
+            "candidates": [],
+            "engine_error": null,
+            "semgrep": {
+              "available": false
+            }
+          },
           "dynamic": {
             "vuln_commit": "bc8ecee43875261f4f17eb20b1243d3ed15e70eb",
             "fixed_commit": "c2b981977fa834b223b408cfb860f933c9811e4d",
@@ -232,13 +337,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "argv key _.constructor.constructor.prototype reached Function.prototype",
-                  "duration_ms": 23,
+                  "duration_ms": 18,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "argv key _.constructor.constructor.prototype was rejected",
-                  "duration_ms": 20,
+                  "duration_ms": 18,
                   "metrics": null
                 }
               }
@@ -257,20 +362,21 @@
     },
     {
       "repo": "lodash/lodash",
-      "generated_at": "2026-12-27T12:11:45.206Z",
+      "generated_at": "2026-12-27T13:24:50.738Z",
       "counts": {
         "total": 2,
         "bypassable": 0,
         "fixed": 2,
         "cannot_test": 0,
-        "residuals": 0
+        "residuals": 0,
+        "variants": 0
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2020-8203",
           "repo": "lodash/lodash",
-          "generated_at": "2026-12-27T12:11:43.444Z",
+          "generated_at": "2026-12-27T13:24:50.330Z",
           "nvd": {
             "description": "Prototype pollution attack when using _.zipObjectDeep in lodash before 4.17.20.",
             "cvss": {
@@ -287,10 +393,34 @@
             "reference_count": 16,
             "pull_requests": []
           },
+          "osv": {
+            "id": "CVE-2020-8203",
+            "aliases": [
+              "GHSA-p6mc-m468-83gw"
+            ],
+            "summary": "",
+            "fixed_versions": [
+              "f2e7063ee409ff40a60b14370c58dceee1a2efd4"
+            ],
+            "commit_refs": 0,
+            "cwes": []
+          },
+          "resolution": {
+            "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
+            "candidates": [
+              "recipe-pin:c84fe82760fb"
+            ]
+          },
           "fix": {
             "commit": "c84fe82760fb2d3e03a63379b297a1cc1a2fce12",
             "short": "c84fe82760fb",
             "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
             "agreement": [],
             "subject": "fix(zipObjectDeep): prototype pollution (#4759)",
             "author": "Jakub Mikulas",
@@ -322,13 +452,39 @@
                 ""
               ],
               "sample_removed": []
-            }
+            },
+            "lang": "js"
           },
           "static": {
             "tokens": [],
             "candidates": [],
             "scanned_files": 0,
             "note": "no recognisable sink in the removed lines"
+          },
+          "variants": {
+            "engine": "js-scope-scan",
+            "pattern": {
+              "sinks": [],
+              "guards": [
+                "key",
+                "__proto__",
+                "constructor",
+                "prototype",
+                "object"
+              ],
+              "patched_files": [
+                "lodash.js",
+                "test/test.js"
+              ],
+              "dropped_sinks": [],
+              "functions_scanned": 72
+            },
+            "total": 0,
+            "candidates": [],
+            "engine_error": null,
+            "semgrep": {
+              "available": false
+            }
           },
           "dynamic": {
             "vuln_commit": "e7b28ea6cb17b4ca021e7c9d66218c8c89782f32",
@@ -340,13 +496,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "__proto__ path polluted Object.prototype",
-                  "duration_ms": 31,
+                  "duration_ms": 28,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "__proto__ path was blocked",
-                  "duration_ms": 31,
+                  "duration_ms": 29,
                   "metrics": null
                 }
               }
@@ -364,7 +520,7 @@
         {
           "cve": "CVE-2021-23337",
           "repo": "lodash/lodash",
-          "generated_at": "2026-12-27T12:11:44.474Z",
+          "generated_at": "2026-12-27T13:24:50.556Z",
           "nvd": {
             "description": "Lodash versions prior to 4.17.21 are vulnerable to Command Injection via the template function.",
             "cvss": {
@@ -380,11 +536,41 @@
             "reference_count": 26,
             "pull_requests": []
           },
+          "osv": {
+            "id": "CVE-2021-23337",
+            "aliases": [
+              "GHSA-35jh-r3h4-6jhm"
+            ],
+            "summary": "",
+            "fixed_versions": [
+              "c6e281b878b315c7a10d90f9c2af4cdb112d9625"
+            ],
+            "commit_refs": 0,
+            "cwes": []
+          },
+          "resolution": {
+            "source": "recipe-pin",
+            "sources": [
+              "recipe-pin",
+              "git-log-grep"
+            ],
+            "candidates": [
+              "recipe-pin:3469357cff39",
+              "git-log-grep:879aaa93132d"
+            ]
+          },
           "fix": {
             "commit": "3469357cff396a26c363f8c1b5a91dde28ba4b1c",
             "short": "3469357cff39",
             "source": "recipe-pin",
-            "agreement": [],
+            "sources": [
+              "recipe-pin",
+              "git-log-grep"
+            ],
+            "agreement": [
+              "recipe-pin:3469357cff39",
+              "git-log-grep:879aaa93132d"
+            ],
             "subject": "Prevent command injection through `_.template`'s `variable` option",
             "author": "Christophe Coevoet",
             "date": "2021-02-17T12:33:19+01:00",
@@ -417,13 +603,48 @@
               "sample_removed": [
                 "      FUNC_ERROR_TEXT = 'Expected a function';"
               ]
-            }
+            },
+            "lang": "js"
           },
           "static": {
             "tokens": [],
             "candidates": [],
             "scanned_files": 0,
             "note": "no recognisable sink in the removed lines"
+          },
+          "variants": {
+            "engine": "js-scope-scan",
+            "pattern": {
+              "sinks": [
+                "FUNC_ERROR_TEXT",
+                "Expected"
+              ],
+              "guards": [
+                "INVALID_TEMPL_VAR_ERROR_TEXT",
+                "Invalid",
+                "variable",
+                "option",
+                "passed",
+                "into",
+                "template",
+                "reForbiddenIdentifierChars",
+                "test",
+                "throw",
+                "Error"
+              ],
+              "patched_files": [
+                "lodash.js",
+                "test/test.js"
+              ],
+              "dropped_sinks": [],
+              "functions_scanned": 72
+            },
+            "total": 0,
+            "candidates": [],
+            "engine_error": null,
+            "semgrep": {
+              "available": false
+            }
           },
           "dynamic": {
             "vuln_commit": "ded9bc66583ed0b4e3b7dc906206d40757b4a90a",
@@ -435,13 +656,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "code in the variable option executed",
-                  "duration_ms": 35,
+                  "duration_ms": 28,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "variable option rejected (Invalid `variable` option passed into `_.template`)",
-                  "duration_ms": 33,
+                  "duration_ms": 29,
                   "metrics": null
                 }
               }
@@ -460,20 +681,21 @@
     },
     {
       "repo": "chalk/ansi-regex",
-      "generated_at": "2026-12-27T12:11:51.161Z",
+      "generated_at": "2026-12-27T13:24:56.544Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
         "fixed": 1,
         "cannot_test": 0,
-        "residuals": 0
+        "residuals": 0,
+        "variants": 4
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2021-3807",
           "repo": "chalk/ansi-regex",
-          "generated_at": "2026-12-27T12:11:45.638Z",
+          "generated_at": "2026-12-27T13:24:51.242Z",
           "nvd": {
             "description": "ansi-regex is vulnerable to Inefficient Regular Expression Complexity",
             "cvss": {
@@ -489,16 +711,36 @@
             "reference_count": 8,
             "pull_requests": []
           },
+          "osv": {
+            "id": "CVE-2021-3807",
+            "aliases": [
+              "GHSA-93q8-gq69-wqmw"
+            ],
+            "summary": "",
+            "fixed_versions": [
+              "64735d25eb839b55bc9fae3877edb702b4c92ca2",
+              "8d1d7cdb586269882c4bdc1b7325d0c58c8f76f9"
+            ],
+            "commit_refs": 1,
+            "cwes": []
+          },
+          "resolution": {
+            "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
+            "candidates": [
+              "recipe-pin:8d1d7cdb5862"
+            ]
+          },
           "fix": {
             "commit": "8d1d7cdb586269882c4bdc1b7325d0c58c8f76f9",
             "short": "8d1d7cdb5862",
             "source": "recipe-pin",
-            "agreement": [
-              {
-                "source": "nvd-reference",
-                "sha": "8d1d7cdb586269882c4bdc1b7325d0c58c8f76f9"
-              }
+            "sources": [
+              "recipe-pin"
             ],
+            "agreement": [],
             "subject": "Fix potential ReDoS (#37)",
             "author": "Yeting Li",
             "date": "2021-09-11T04:23:24+08:00",
@@ -524,13 +766,73 @@
               "sample_removed": [
                 "\t\t'[\\\\u001B\\\\u009B][[\\\\]()#;?]*(?:(?:(?:[a-zA-Z\\\\d]*(?:;[-a-zA-Z\\\\d\\\\/#&.:=?%@~_]*)*)?\\\\u0007)',"
               ]
-            }
+            },
+            "lang": "js"
           },
           "static": {
             "tokens": [],
             "candidates": [],
             "scanned_files": 0,
             "note": "no recognisable sink in the removed lines"
+          },
+          "variants": {
+            "engine": "js-scope-scan",
+            "pattern": {
+              "sinks": [
+                "u001B",
+                "u009B",
+                "u0007"
+              ],
+              "guards": [],
+              "patched_files": [
+                "index.js"
+              ],
+              "dropped_sinks": [],
+              "functions_scanned": 5
+            },
+            "total": 4,
+            "candidates": [
+              {
+                "engine": "scope-scan",
+                "file": "index.js",
+                "line": 1,
+                "function": "ansiRegex",
+                "sink": "u001B",
+                "missing_guard": true,
+                "in_patched_file": true
+              },
+              {
+                "engine": "scope-scan",
+                "file": "fixtures/view-codes.js",
+                "line": 14,
+                "function": "identifySupportedCodes",
+                "sink": "u001B",
+                "missing_guard": true,
+                "in_patched_file": false
+              },
+              {
+                "engine": "scope-scan",
+                "file": "fixtures/view-codes.js",
+                "line": 32,
+                "function": "displaySupport",
+                "sink": "u001B",
+                "missing_guard": true,
+                "in_patched_file": false
+              },
+              {
+                "engine": "scope-scan",
+                "file": "test.js",
+                "line": 63,
+                "function": "for",
+                "sink": "u001B",
+                "missing_guard": true,
+                "in_patched_file": false
+              }
+            ],
+            "engine_error": null,
+            "semgrep": {
+              "available": false
+            }
           },
           "dynamic": {
             "vuln_commit": "c1b5e45f7c65a332ffb03ac8e5804ad37c579cdc",
@@ -541,10 +843,10 @@
                 "note": "time budget on a crafted escape sequence",
                 "vuln": {
                   "triggered": true,
-                  "detail": "regex took 4229 ms on 50000 repeats (super-linear)",
-                  "duration_ms": 5046,
+                  "detail": "regex took 4281 ms on 50000 repeats (super-linear)",
+                  "duration_ms": 5149,
                   "metrics": {
-                    "worst_ms": 4229,
+                    "worst_ms": 4281,
                     "repeats": 50000
                   }
                 },
@@ -554,7 +856,7 @@
                   "duration_ms": 25,
                   "metrics": {
                     "worst_ms": 1,
-                    "repeats": 100000
+                    "repeats": 8000
                   }
                 }
               }
@@ -573,20 +875,21 @@
     },
     {
       "repo": "npm/node-semver",
-      "generated_at": "2026-12-27T12:12:04.822Z",
+      "generated_at": "2026-12-27T13:25:01.174Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
         "fixed": 1,
         "cannot_test": 0,
-        "residuals": 0
+        "residuals": 0,
+        "variants": 3
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2022-25883",
           "repo": "npm/node-semver",
-          "generated_at": "2026-12-27T12:11:51.849Z",
+          "generated_at": "2026-12-27T13:24:56.687Z",
           "nvd": {
             "description": "Versions of the package semver before 7.5.2 are vulnerable to Regular Expression Denial of Service (ReDoS) via the function new Range, when untrusted user data is provided as a range.\r\r\r",
             "cvss": {
@@ -611,16 +914,40 @@
               }
             ]
           },
+          "osv": {
+            "id": "CVE-2022-25883",
+            "aliases": [
+              "GHSA-c2qf-rxjj-qqgw"
+            ],
+            "summary": "",
+            "fixed_versions": [
+              "f8cc313550691a50d9662d8c94f0c033717efd7d",
+              "44d27bc007e4827e9b797d6145f1076c127005f2",
+              "7fdf1ef223826b428d7f8aaf906e9eeefa9469f9",
+              "717534ee353682f3bcf33e60a8af4292626d4441"
+            ],
+            "commit_refs": 1,
+            "cwes": [
+              "CWE-1333"
+            ]
+          },
+          "resolution": {
+            "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
+            "candidates": [
+              "recipe-pin:717534ee3536"
+            ]
+          },
           "fix": {
             "commit": "717534ee353682f3bcf33e60a8af4292626d4441",
             "short": "717534ee3536",
             "source": "recipe-pin",
-            "agreement": [
-              {
-                "source": "nvd-reference",
-                "sha": "717534ee353682f3bcf33e60a8af4292626d4441"
-              }
+            "sources": [
+              "recipe-pin"
             ],
+            "agreement": [],
             "subject": "fix: better handling of whitespace (#564)",
             "author": "Luke Karrys",
             "date": "2023-06-15T12:21:14-07:00",
@@ -668,13 +995,95 @@
                 "      throw new TypeError(`Invalid SemVer Range: ${range}`)",
                 "      .map((comps) => {"
               ]
-            }
+            },
+            "lang": "js"
           },
           "static": {
             "tokens": [],
             "candidates": [],
             "scanned_files": 0,
             "note": "no recognisable sink in the removed lines"
+          },
+          "variants": {
+            "engine": "js-scope-scan",
+            "pattern": {
+              "sinks": [
+                "parseRange",
+                "replaceTilde",
+                "replaceCaret",
+                "replaceXRange"
+              ],
+              "guards": [
+                "safeRe",
+                "raw",
+                "safe",
+                "value",
+                "index",
+                "RegExp",
+                "isGlobal",
+                "undefined",
+                "trim",
+                "split",
+                "join",
+                "map",
+                "parseRange",
+                "TypeError"
+              ],
+              "patched_files": [
+                "classes/comparator.js",
+                "classes/range.js",
+                "classes/semver.js",
+                "functions/coerce.js",
+                "internal/re.js",
+                "package.json",
+                "test/integration/whitespace.js",
+                "test/internal/re.js",
+                "test/map.js"
+              ],
+              "dropped_sinks": [
+                "map",
+                "trim",
+                "TypeError",
+                "join",
+                "split",
+                "replace"
+              ],
+              "functions_scanned": 58
+            },
+            "total": 3,
+            "candidates": [
+              {
+                "engine": "scope-scan",
+                "file": "classes/range.js",
+                "line": 238,
+                "function": "parseComparator",
+                "sink": "replaceTilde",
+                "missing_guard": true,
+                "in_patched_file": true
+              },
+              {
+                "engine": "scope-scan",
+                "file": "classes/range.js",
+                "line": 268,
+                "function": "replaceTilde",
+                "sink": "replaceTilde",
+                "missing_guard": true,
+                "in_patched_file": true
+              },
+              {
+                "engine": "scope-scan",
+                "file": "classes/range.js",
+                "line": 312,
+                "function": "replaceCaret",
+                "sink": "replaceCaret",
+                "missing_guard": true,
+                "in_patched_file": true
+              }
+            ],
+            "engine_error": null,
+            "semgrep": {
+              "available": false
+            }
           },
           "dynamic": {
             "vuln_commit": "2f738e9a70d9b9468b7b69e9ed3e12418725c650",
@@ -685,19 +1094,19 @@
                 "note": "validRange on a caret range padded with spaces",
                 "vuln": {
                   "triggered": true,
-                  "detail": "validRange took 3300 ms on 100000 padding spaces (super-linear)",
-                  "duration_ms": 4305,
+                  "detail": "validRange took 3255 ms on 100000 padding spaces (super-linear)",
+                  "duration_ms": 4301,
                   "metrics": {
-                    "worst_ms": 3300,
+                    "worst_ms": 3255,
                     "spaces": 100000
                   }
                 },
                 "fixed": {
                   "triggered": false,
-                  "detail": "validRange stayed under 1500 ms up to 100000 spaces (worst 2 ms)",
-                  "duration_ms": 35,
+                  "detail": "validRange stayed under 1500 ms up to 100000 spaces (worst 1 ms)",
+                  "duration_ms": 36,
                   "metrics": {
-                    "worst_ms": 2,
+                    "worst_ms": 1,
                     "spaces": 5000
                   }
                 }
@@ -717,20 +1126,21 @@
     },
     {
       "repo": "json5/json5",
-      "generated_at": "2026-12-27T12:12:05.890Z",
+      "generated_at": "2026-12-27T13:25:01.484Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
         "fixed": 1,
         "cannot_test": 0,
-        "residuals": 0
+        "residuals": 0,
+        "variants": 1
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2022-46175",
           "repo": "json5/json5",
-          "generated_at": "2026-12-27T12:12:05.372Z",
+          "generated_at": "2026-12-27T13:25:01.267Z",
           "nvd": {
             "description": "JSON5 is an extension to the popular JSON file format that aims to be easier to write and maintain by hand (e.g. for config files). The `parse` method of the JSON5 library before and including versions 1.0.1 and 2.2.1 does not restrict parsing of keys named `__proto__`, allowing specially crafted strings to pollute the prototype of the resulting object. This vulnerability pollutes the prototype of the object returned by `JSON5.parse` and not the global Object prototype, which is the commonly understood definition of Prototype Pollution. However, polluting the prototype of a single object can have significant security impact for an application if the object is later used in trusted operations. This vulnerability could allow an attacker to set arbitrary and unexpected keys on the object returned from `JSON5.parse`. The actual impact will depend on how applications utilize the returned object and how they filter unwanted keys, but could include denial of service, cross-site scripting, elevation of privilege, and in extreme cases, remote code execution. `JSON5.parse` should restrict parsing of `__proto__` keys when parsing JSON strings to objects. As a point of reference, the `JSON.parse` method included in JavaScript ignores `__proto__` keys. Simply changing `JSON5.parse` to `JSON.parse` in the examples above mitigates this vulnerability. This vulnerability is patched in json5 versions 1.0.2, 2.2.2, and later.",
             "cvss": {
@@ -755,10 +1165,37 @@
               }
             ]
           },
+          "osv": {
+            "id": "CVE-2022-46175",
+            "aliases": [
+              "GHSA-9c47-m6qq-7p4h"
+            ],
+            "summary": "",
+            "fixed_versions": [
+              "a62db1e51e1031d92ac260f5bb38bbed1fdbc754",
+              "14f8cb186e8abdfaccf6527171da7b1224374650"
+            ],
+            "commit_refs": 0,
+            "cwes": [
+              "CWE-1321"
+            ]
+          },
+          "resolution": {
+            "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
+            "candidates": [
+              "recipe-pin:7774c1097993"
+            ]
+          },
           "fix": {
             "commit": "7774c1097993bc3ce9f0ac4b722a32bf7d6871c8",
             "short": "7774c1097993",
             "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
             "agreement": [],
             "subject": "fix: add __proto__ to objects and arrays",
             "author": "Jordan Tucker",
@@ -801,13 +1238,67 @@
                 "            } else {",
                 "                value[key] = replacement"
               ]
-            }
+            },
+            "lang": "js"
           },
           "static": {
             "tokens": [],
             "candidates": [],
             "scanned_files": 0,
             "note": "no recognisable sink in the removed lines"
+          },
+          "variants": {
+            "engine": "js-scope-scan",
+            "pattern": {
+              "sinks": [
+                "internalize",
+                "key",
+                "replacement",
+                "reviver",
+                "delete",
+                "parent"
+              ],
+              "guards": [
+                "https",
+                "github",
+                "com",
+                "json5",
+                "issues",
+                "Array",
+                "isArray",
+                "length",
+                "String",
+                "Object",
+                "defineProperty",
+                "internalize"
+              ],
+              "patched_files": [
+                "CHANGELOG.md",
+                "lib/parse.js",
+                "test/parse.js"
+              ],
+              "dropped_sinks": [
+                "value",
+                "undefined"
+              ],
+              "functions_scanned": 38
+            },
+            "total": 1,
+            "candidates": [
+              {
+                "engine": "scope-scan",
+                "file": "lib/parse.js",
+                "line": 849,
+                "function": "beforePropertyName",
+                "sink": "key",
+                "missing_guard": true,
+                "in_patched_file": true
+              }
+            ],
+            "engine_error": null,
+            "semgrep": {
+              "available": false
+            }
           },
           "dynamic": {
             "vuln_commit": "edde30abd8b22facf2c06c72586b9f6edf12700d",
@@ -819,13 +1310,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "parsed object inherited __proto__ payload (no own __proto__ key)",
-                  "duration_ms": 23,
+                  "duration_ms": 74,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "__proto__ handled as an own key (inherited=false, own=true)",
-                  "duration_ms": 25,
+                  "duration_ms": 21,
                   "metrics": null
                 }
               }
@@ -844,20 +1335,21 @@
     },
     {
       "repo": "psf/requests",
-      "generated_at": "2026-12-27T12:12:07.410Z",
+      "generated_at": "2026-12-27T13:25:01.902Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
         "fixed": 1,
         "cannot_test": 0,
-        "residuals": 0
+        "residuals": 0,
+        "variants": 0
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2023-32681",
           "repo": "psf/requests",
-          "generated_at": "2026-12-27T12:12:06.516Z",
+          "generated_at": "2026-12-27T13:25:01.525Z",
           "nvd": {
             "description": "Requests is a HTTP library. Since Requests 2.3.0, Requests has been leaking Proxy-Authorization headers to destination servers when redirected to an HTTPS endpoint. This is a product of how we use `rebuild_proxies` to reattach the `Proxy-Authorization` header to requests. For HTTP connections sent through the tunnel, the proxy will identify the header in the request itself and remove it prior to forwarding to the destination server. However when sent over HTTPS, the `Proxy-Authorization` header must be sent in the CONNECT request as the proxy has no visibility into the tunneled request. This results in Requests forwarding proxy credentials to the destination server unintentionally, allowing a malicious actor to potentially exfiltrate sensitive information. This issue has been patched in version 2.31.0.",
             "cvss": {
@@ -873,16 +1365,39 @@
             "reference_count": 14,
             "pull_requests": []
           },
+          "osv": {
+            "id": "CVE-2023-32681",
+            "aliases": [
+              "GHSA-j8r2-6x86-q33q",
+              "PYSEC-2023-74"
+            ],
+            "summary": "Unintended leak of Proxy-Authorization header in requests",
+            "fixed_versions": [
+              "147c8511ddbfa5e8f71bbf5c18ede0c4ceb3bba4",
+              "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5"
+            ],
+            "commit_refs": 1,
+            "cwes": [
+              "CWE-200"
+            ]
+          },
+          "resolution": {
+            "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
+            "candidates": [
+              "recipe-pin:74ea7cf7a6a2"
+            ]
+          },
           "fix": {
             "commit": "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
             "short": "74ea7cf7a6a2",
             "source": "recipe-pin",
-            "agreement": [
-              {
-                "source": "nvd-reference",
-                "sha": "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5"
-              }
+            "sources": [
+              "recipe-pin"
             ],
+            "agreement": [],
             "subject": "Merge pull request from GHSA-j8r2-6x86-q33q",
             "author": "Nate Prewitt",
             "date": "2023-05-22T08:08:57-07:00",
@@ -914,13 +1429,39 @@
               "sample_removed": [
                 "        if username and password:"
               ]
-            }
+            },
+            "lang": "python"
           },
           "static": {
             "tokens": [],
             "candidates": [],
             "scanned_files": 0,
             "note": "no recognisable sink in the removed lines"
+          },
+          "variants": {
+            "engine": "python-ast",
+            "pattern": {
+              "sinks": [],
+              "guards": [
+                "scheme",
+                "startswith",
+                "https",
+                "username",
+                "password"
+              ],
+              "patched_files": [
+                "requests/sessions.py",
+                "tests/test_requests.py"
+              ],
+              "dropped_sinks": [],
+              "functions_scanned": 238
+            },
+            "total": 0,
+            "candidates": [],
+            "engine_error": null,
+            "semgrep": {
+              "available": false
+            }
           },
           "dynamic": {
             "vuln_commit": "302225334678490ec66b3614a9dddb8a02c5f4fe",
@@ -932,13 +1473,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "Proxy-Authorization was added to an HTTPS request (credentials would travel to the origin)",
-                  "duration_ms": 95,
+                  "duration_ms": 81,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "Proxy-Authorization was not added to the HTTPS request",
-                  "duration_ms": 92,
+                  "duration_ms": 81,
                   "metrics": null
                 }
               }
@@ -957,20 +1498,21 @@
     },
     {
       "repo": "pallets/jinja",
-      "generated_at": "2026-12-27T12:12:08.823Z",
+      "generated_at": "2026-12-27T13:25:02.378Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
         "fixed": 1,
         "cannot_test": 0,
-        "residuals": 0
+        "residuals": 0,
+        "variants": 0
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2024-22195",
           "repo": "pallets/jinja",
-          "generated_at": "2026-12-27T12:12:07.989Z",
+          "generated_at": "2026-12-27T13:25:01.923Z",
           "nvd": {
             "description": "Jinja is an extensible templating engine. Special placeholders in the template allow writing code similar to Python syntax. It is possible to inject arbitrary HTML attributes into the rendered HTML template, potentially leading to Cross-Site Scripting (XSS). The Jinja `xmlattr` filter can be abused to inject arbitrary HTML attribute keys and values, bypassing the auto escaping mechanism and potentially leading to XSS. It may also be possible to bypass attribute validation checks if they are blacklist-based.",
             "cvss": {
@@ -986,10 +1528,37 @@
             "reference_count": 13,
             "pull_requests": []
           },
+          "osv": {
+            "id": "CVE-2024-22195",
+            "aliases": [
+              "GHSA-h5c8-rqwp-cp95",
+              "PYSEC-2026-1473"
+            ],
+            "summary": "Jinja vulnerable to Cross-Site Scripting (XSS)",
+            "fixed_versions": [
+              "d9de4bb215fd1cc8092a410fb834c7c4060b1fc1"
+            ],
+            "commit_refs": 0,
+            "cwes": [
+              "CWE-79"
+            ]
+          },
+          "resolution": {
+            "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
+            "candidates": [
+              "recipe-pin:7dd3680e6eea"
+            ]
+          },
           "fix": {
             "commit": "7dd3680e6eea0d77fde024763657aa4d884ddb23",
             "short": "7dd3680e6eea",
             "source": "recipe-pin",
+            "sources": [
+              "recipe-pin"
+            ],
             "agreement": [],
             "subject": "xmlattr filter disallows keys with spaces",
             "author": "Calum Hutton",
@@ -1036,13 +1605,56 @@
                 "        for key, value in d.items()",
                 "        if value is not None and not isinstance(value, Undefined)"
               ]
-            }
+            },
+            "lang": "python"
           },
           "static": {
             "tokens": [],
             "candidates": [],
             "scanned_files": 0,
             "note": "no recognisable sink in the removed lines"
+          },
+          "variants": {
+            "engine": "python-ast",
+            "pattern": {
+              "sinks": [],
+              "guards": [
+                "_space_re",
+                "compile",
+                "flags",
+                "ASCII",
+                "search",
+                "ValueError",
+                "Spaces",
+                "are",
+                "allowed",
+                "attributes",
+                "append",
+                "items",
+                "escape",
+                "join"
+              ],
+              "patched_files": [
+                "CHANGES.rst",
+                "src/jinja2/filters.py",
+                "tests/test_filters.py"
+              ],
+              "dropped_sinks": [
+                "join",
+                "escape",
+                "items",
+                "key",
+                "value",
+                "Undefined"
+              ],
+              "functions_scanned": 768
+            },
+            "total": 0,
+            "candidates": [],
+            "engine_error": null,
+            "semgrep": {
+              "available": false
+            }
           },
           "dynamic": {
             "vuln_commit": "d84a1743e4158733222105ff3b9c9d5da108868f",
@@ -1054,13 +1666,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "attribute injection possible: '<div  a b=\"c\"></div>'",
-                  "duration_ms": 80,
+                  "duration_ms": 42,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "key with a space rejected (ValueError: Spaces are not allowed in attributes: 'a b')",
-                  "duration_ms": 77,
+                  "duration_ms": 43,
                   "metrics": null
                 }
               }
@@ -1079,20 +1691,21 @@
     },
     {
       "repo": "tlsfuzzer/python-ecdsa",
-      "generated_at": "2026-12-27T12:12:09.359Z",
+      "generated_at": "2026-12-27T13:25:07.208Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
         "fixed": 0,
         "cannot_test": 1,
-        "residuals": 0
+        "residuals": 0,
+        "variants": 0
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2024-23342",
           "repo": "tlsfuzzer/python-ecdsa",
-          "generated_at": "2026-12-27T12:12:09.353Z",
+          "generated_at": "2026-12-27T13:25:07.202Z",
           "nvd": {
             "description": "The `ecdsa` PyPI package is a pure Python implementation of ECC (Elliptic Curve Cryptography) with support for ECDSA (Elliptic Curve Digital Signature Algorithm), EdDSA (Edwards-curve Digital Signature Algorithm) and ECDH (Elliptic Curve Diffie-Hellman). Versions 0.18.0 and prior are vulnerable to the Minerva attack. As of time of publication, no known patched version exists.",
             "cvss": {
@@ -1110,12 +1723,34 @@
             "reference_count": 8,
             "pull_requests": []
           },
+          "osv": {
+            "id": "CVE-2024-23342",
+            "aliases": [
+              "GHSA-wj6h-64fc-37mp",
+              "PYSEC-2026-1325"
+            ],
+            "summary": "python-ecdsa vulnerable to Minerva attack on P-256",
+            "fixed_versions": [],
+            "commit_refs": 0,
+            "cwes": [
+              "CWE-203",
+              "CWE-208",
+              "CWE-385"
+            ]
+          },
+          "resolution": {
+            "source": null,
+            "sources": [],
+            "candidates": []
+          },
           "fix": null,
           "static": null,
+          "variants": null,
           "dynamic": null,
           "verdict": "cannot_test",
-          "reason": "no fix commit could be located: NVD references contain no commit for this repository, and no commit message in the cloned history mentions the CVE. A maintainer fix may exist under a different repository or in a private branch.",
+          "reason": "no fix commit could be located: OSV and NVD references contain no commit for this repository, and no commit message in the cloned history mentions the CVE. A maintainer fix may exist under a different repository or in a private branch.",
           "locate": {
+            "osv_commits": 0,
             "nvd_commits": [],
             "git_log": []
           },

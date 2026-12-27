@@ -29,6 +29,17 @@ export function renderCheck(r) {
       L.push(`| ${p.id} | ${p.vuln.triggered ? "triggers" : "clean"} | ${p.fixed.triggered ? "STILL TRIGGERS" : "clean"} | ${escapeCell(p.fixed.detail || p.vuln.detail || "")} |`);
     }
   }
+  if (r.variants?.candidates?.length) {
+    L.push("");
+    L.push(`## Variant candidates (${r.variants.engine}, sinks: ${r.variants.pattern.sinks.join(", ") || "none"}; guards: ${r.variants.pattern.guards.slice(0, 4).join(", ") || "none"})`);
+    L.push("");
+    for (const c of r.variants.candidates.slice(0, 8)) {
+      L.push(`- \`${c.file}:${c.line}\` ${c.function}() reaches \`${c.sink}\`${c.in_patched_file ? " — inside the patched file" : ""}`);
+    }
+    if (r.variants.semgrep?.ran) L.push(`- semgrep: ${r.variants.semgrep.findings.length} additional hit(s)`);
+    L.push("");
+    L.push("Candidates, not findings: the fix's guard is absent from that function, which makes it worth reading.");
+  }
   if (r.static?.candidates?.length) {
     L.push("");
     L.push(`## Sibling candidates (static, tokens: ${r.static.tokens.join(", ")})`);
@@ -75,3 +86,25 @@ export function renderSweep(s) {
 }
 
 const escapeCell = (s) => String(s || "").replace(/\|/g, "\\|").replace(/\n/g, " ").slice(0, 220);
+
+export function renderHunt(h) {
+  const L = [];
+  L.push(`# Hunt — ${h.repo}`);
+  L.push("");
+  L.push(`Generated ${h.generated_at}. ${h.counts.cves} CVE(s) swept: ${h.counts.bypassable} bypassable, ${h.counts.incomplete} incomplete fix(es), ${h.counts.variants} sibling variant candidate(s), ${h.counts.cannot_test} not testable.`);
+  L.push("");
+  if (!h.findings.length) {
+    L.push("No findings: every CVE with a harness was confirmed fixed and no sibling variant candidate survived.");
+    return L.join("\n") + "\n";
+  }
+  L.push("| # | kind | CVE | class | CVSS | where | why | proof |");
+  L.push("| --- | --- | --- | --- | --- | --- | --- | --- |");
+  h.findings.forEach((f, i) => {
+    L.push(
+      `| ${i + 1} | **${f.kind}** | ${f.cve} | ${f.class || "?"} | ${f.cvss ?? "?"} | ${f.file ? `\`${f.file}\`` : "—"} | ${escapeCell(f.detail)} | \`${f.proof}\` |`
+    );
+  });
+  L.push("");
+  L.push("Kinds: `bypassable` = a probe still fires on the fix commit. `incomplete-fix` = a later CVE's payload still fires on an earlier fix of the same class. `sibling-variant` = a function elsewhere reaches the same sink and carries none of the guards the fix introduced (a place to read, not a proof). `cannot-test` = nothing was executed.");
+  return L.join("\n") + "\n";
+}

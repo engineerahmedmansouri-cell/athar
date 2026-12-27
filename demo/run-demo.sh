@@ -6,4 +6,5 @@ cd "$(dirname "$0")/.."
 CACHE="${ATHAR_CACHE:-$(mktemp -d)}"
 echo "cache: $CACHE"
 node bin/athar.mjs sweep --all --cache "$CACHE" --out demo
-echo "wrote demo/sweep-all.md and demo/sweep-all.json"
+node bin/athar.mjs hunt --repo minimistjs/minimist --cache "$CACHE" --out demo
+echo "wrote demo/sweep-all.md, demo/sweep-all.json and the hunt artifacts"

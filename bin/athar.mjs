@@ -2,8 +2,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { checkCve, sweep, makeContext } from "../src/pipeline.mjs";
+import { hunt } from "../src/hunt.mjs";
 import { allRecipes, repos, findRecipe } from "../src/recipes.mjs";
-import { renderCheck, renderSweep } from "../src/report.mjs";
+import { renderCheck, renderSweep, renderHunt } from "../src/report.mjs";
 import { writeJson, ensureDir } from "../src/util.mjs";
 
 const USAGE = `athar — CVE patch-residue engine
@@ -11,6 +12,7 @@ const USAGE = `athar — CVE patch-residue engine
   athar check --cve CVE-YYYY-NNNN [--repo owner/name] [--json] [--out DIR]
   athar sweep --repo owner/name [--cves a,b,c] [--limit N] [--discover] [--no-cross] [--json] [--out DIR]
   athar sweep --all [--json] [--out DIR]
+  athar hunt --repo owner/name [--json] [--out DIR]
   athar list [--json]
   athar selftest
 
@@ -52,7 +54,7 @@ function saveOut(opts, name, text, json) {
 async function main() {
   const opts = parse(process.argv.slice(2));
   const cmd = opts._[0];
-  const ctx = makeContext({ cache: opts.cache, timeout: Number(opts.timeout) || 20000, offline: !!opts.offline, refresh: !!opts.refresh, quiet: !!opts.quiet });
+  const ctx = makeContext({ cache: opts.cache, timeout: Number(opts.timeout) || 20000, offline: !!opts.offline, refresh: !!opts.refresh, quiet: !!opts.quiet, semgrep: !!opts.semgrep, variants: opts.variants !== false });
 
   if (!cmd || opts.help) { process.stdout.write(USAGE); return; }
 
@@ -105,6 +107,22 @@ async function main() {
     const md = renderSweep(result);
     process.stdout.write(md);
     saveOut(opts, `sweep-${repo.replace("/", "__")}.md`, md, result);
+    return;
+  }
+
+  if (cmd === "hunt") {
+    const repo = opts.repo;
+    if (!repo) throw new Error("hunt needs --repo owner/name");
+    const result = await hunt({ repo, ctx, limit: Number(opts.limit) || 50 });
+    if (opts.json) {
+      const text = JSON.stringify(result, null, 2) + "\n";
+      process.stdout.write(text);
+      saveOut(opts, `hunt-${repo.replace("/", "__")}.json`, text, null);
+      return;
+    }
+    const md = renderHunt(result);
+    process.stdout.write(md);
+    saveOut(opts, `hunt-${repo.replace("/", "__")}.md`, md, result);
     return;
   }
 

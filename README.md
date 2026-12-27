@@ -93,6 +93,58 @@ The cross-CVE replay produced one real finding on this catalogue:
 
 That is the documented history of the library, rediscovered by the tool rather than copied from a report: the 2020 fix only blocked a literal `__proto__` segment, and the 2021 CVE is the payload that walked around it.
 
+
+## Second pass: the ecosystem, and what was folded in
+
+`SURVEY.md` records the survey behind this pass: OSV, the GitHub Advisory Database,
+Semgrep, CodeQL variant analysis, Joern, syzbot/syzkaller, BinDiff, Diaphora,
+EXPLOITFORGE, `nday`, Difflicit and clearwing, each read from its own documentation,
+with what it does that ATHAR did not.
+
+Three things were absorbed as working code:
+
+- **Resolver** (`src/osv.mjs`, `src/resolve.mjs`). Fix commits now come from OSV first
+  (aliases, affected ranges with explicit `fixed` events, commit references), then NVD,
+  then a commit-message search in the clone. Every source that answered, and every
+  disagreement between them, is recorded in `resolution.sources` and
+  `resolution.candidates`. OSV also gives the fixed version per ecosystem, which NVD
+  does not.
+- **Advisory enumeration** (`src/ghsa.mjs`). A project's advisory history can be listed
+  by package name with vulnerable and first-patched ranges, instead of guessing CVE ids.
+- **Variant analysis** (`src/variants.mjs`, `tools/pyast.py`). Token matching was
+  replaced by a function-scoped engine: Python functions are indexed through a real AST,
+  JavaScript through a brace-matching scope scanner, and a candidate is a function that
+  reaches a sink from the fix's diff and carries none of the identifiers the fix
+  introduced. Sinks are frequency-filtered so that a method like `join` cannot turn a
+  whole file into candidates. When a `semgrep` binary is installed, a rule is generated
+  from the diff and run as a second engine; the report says which engines ran.
+
+And one command aimed at the single output:
+
+```bash
+$ athar hunt --repo minimistjs/minimist
+
+# Hunt — minimistjs/minimist
+2 CVE(s) swept: 0 bypassable, 1 incomplete fix(es), 0 sibling variant candidate(s), 0 not testable.
+
+| # | kind | CVE | class | CVSS | where | why | proof |
+| 1 | incomplete-fix | CVE-2020-7598 | prototype-pollution | 5.6 | — | the CVE-2021-44906 payload still fires on the CVE-2020-7598 fix (38a4d1caead7) | `athar sweep --repo minimistjs/minimist --cves CVE-2021-44906,CVE-2020-7598` |
+```
+
+`hunt` ranks four kinds of finding: `bypassable` (a probe still fires on the fix commit),
+`incomplete-fix` (a later CVE's payload still fires on an earlier fix of the same class),
+`sibling-variant` (a function elsewhere reaches the same sink with none of the guards the
+fix added) and `cannot-test` (nothing was executed). Every row carries the command that
+reproduces it.
+
+**Where the variant engine stands, plainly.** It is wired in, it runs on every check, and
+its output is frequency-filtered so it stays quiet rather than noisy. On the ten-CVE
+benchmark it currently reports zero candidates, because those fixes are one-line guard
+insertions whose diffs carry little sink structure for a function-level matcher to work
+with. CodeQL-grade data flow is what would make this step sharp, and a database build per
+language per commit is the honest cost of it; that is the next step, not something this
+version pretends to have.
+
 ## Adding a CVE
 
 A recipe is one JSON file in `recipes/`:

@@ -1,11 +1,15 @@
 import path from "node:path";
 import fs from "node:fs";
 import { fetchCve, searchCves } from "./nvd.mjs";
+import { fetchOsvRecord, listPackageVulns, ecosystemFor as osvEcosystem } from "./osv.mjs";
+import { listAdvisories, ecosystemFor as ghsaEcosystem } from "./ghsa.mjs";
 import { ensureRepo, resolveRev, worktreeFor, commitInfo, tagsAt } from "./repo.mjs";
 import { commitsFromReferences, pullRequestsFromReferences, grepLog } from "./locate.mjs";
+import { resolveFixCommit } from "./resolve.mjs";
 import { parseCommit } from "./diff.mjs";
 import { classify } from "./classify.mjs";
 import { siblingScan } from "./siblings.mjs";
+import { findVariants, semgrepVariants, findSemgrep } from "./variants.mjs";
 import { runProbe, runSetup } from "./probe.mjs";
 import { findRecipe, recipesForRepo, allRecipes, repos } from "./recipes.mjs";
 import { ensureDir, nowIso } from "./util.mjs";
@@ -19,44 +23,38 @@ export function makeContext(opts = {}) {
     offline: !!opts.offline,
     refresh: !!opts.refresh,
     quiet: !!opts.quiet,
+    variants: opts.variants !== false,
+    semgrep: !!opts.semgrep,
     log: opts.quiet ? () => {} : (msg) => process.stderr.write(`  ${msg}\n`),
   };
   ensureDir(ctx.workRoot);
   return ctx;
 }
 
+const langOf = (recipe, diff) => {
+  if (recipe?.lang) return recipe.lang;
+  const py = diff.files.filter((f) => f.path.endsWith(".py")).length;
+  return py > diff.files.length / 2 ? "python" : "js";
+};
+
 export async function checkCve(cveId, { repo, ctx }) {
   const cve = String(cveId).toUpperCase();
   const recipe = findRecipe(cve);
   const repoSlug = repo || recipe?.repo;
   if (!repoSlug) throw new Error(`${cve}: no --repo given and no recipe knows which repository it belongs to`);
+
   const record = await fetchCve(cve, { cacheDir: ctx.cacheRoot, offline: ctx.offline, log: ctx.log });
+  let osv = null;
+  let osvError = null;
+  try {
+    osv = await fetchOsvRecord(cve, { cacheDir: ctx.cacheRoot, offline: ctx.offline, log: ctx.log });
+  } catch (e) {
+    osvError = e.message;
+  }
   const repoDir = ensureRepo(repoSlug, ctx.cacheRoot, ctx.log);
 
-  const fromNvd = commitsFromReferences(record.references, repoSlug);
+  const resolution = resolveFixCommit({ cve, repoDir, repoSlug, osv, nvd: record, recipe });
   const pulls = pullRequestsFromReferences(record.references, repoSlug);
-  let fixCommit = null;
-  let fixSource = null;
-  const agreement = [];
-
-  if (recipe?.fix_commit) {
-    fixCommit = resolveRev(repoDir, recipe.fix_commit);
-    if (fixCommit) fixSource = "recipe-pin";
-  }
-  if (fromNvd.length) {
-    const resolved = resolveRev(repoDir, fromNvd[0].sha);
-    if (resolved) {
-      agreement.push({ source: "nvd-reference", sha: resolved });
-      if (!fixCommit) { fixCommit = resolved; fixSource = "nvd-reference"; }
-    }
-  }
-  if (!fixCommit) {
-    const g = grepLog(repoDir, cve);
-    if (g.length) {
-      const resolved = resolveRev(repoDir, g[0].sha);
-      if (resolved) { fixCommit = resolved; fixSource = "git-log-grep"; }
-    }
-  }
 
   const base = {
     cve,
@@ -70,33 +68,48 @@ export async function checkCve(cveId, { repo, ctx }) {
       reference_count: record.references.length,
       pull_requests: pulls,
     },
+    osv: osv
+      ? {
+          id: osv.id,
+          aliases: osv.aliases,
+          summary: osv.summary,
+          fixed_versions: osv.fixed_versions,
+          commit_refs: osv.commit_refs.length,
+          cwes: osv.cwes,
+        }
+      : { error: osvError || "no OSV record" },
+    resolution: { source: resolution.source, sources: resolution.sources, candidates: resolution.candidates.map((c) => `${c.source}:${c.sha.slice(0, 12)}`) },
     fix: null,
     static: null,
+    variants: null,
     dynamic: null,
     verdict: "cannot_test",
     reason: "",
   };
 
-  if (!fixCommit) {
+  if (!resolution.commit) {
     return {
       ...base,
       reason:
-        "no fix commit could be located: NVD references contain no commit for this repository, and no commit message in the cloned history mentions the CVE. A maintainer fix may exist under a different repository or in a private branch.",
-      locate: { nvd_commits: fromNvd, git_log: grepLog(repoDir, cve).slice(0, 5) },
+        "no fix commit could be located: OSV and NVD references contain no commit for this repository, and no commit message in the cloned history mentions the CVE. A maintainer fix may exist under a different repository or in a private branch.",
+      locate: { osv_commits: osv ? osv.commit_refs.length : 0, nvd_commits: commitsFromReferences(record.references, repoSlug), git_log: grepLog(repoDir, cve).slice(0, 5) },
     };
   }
 
+  const fixCommit = resolution.commit;
   const commit = commitInfo(repoDir, fixCommit);
   const diff = parseCommit(repoDir, fixCommit);
   const cls = classify({ cwes: record.cwes, diff, description: record.description });
   const fixedTree = worktreeFor(repoDir, fixCommit, ctx.workRoot, { refresh: ctx.refresh });
   const scan = siblingScan({ treeDir: fixedTree.dir, diff });
+  const lang = langOf(recipe, diff);
 
   base.fix = {
     commit: fixCommit,
     short: fixCommit.slice(0, 12),
-    source: fixSource,
-    agreement,
+    source: resolution.source,
+    sources: resolution.sources,
+    agreement: resolution.agreement,
     subject: commit?.subject || null,
     author: commit?.author || null,
     date: commit?.date || null,
@@ -106,8 +119,22 @@ export async function checkCve(cveId, { repo, ctx }) {
     vuln_class: cls.vulnClass,
     signals: cls.signals,
     patch_evidence: cls.evidence,
+    lang,
   };
   base.static = scan;
+
+  if (ctx.variants) {
+    const v = findVariants({ treeDir: fixedTree.dir, diff, lang });
+    const semgrep = ctx.semgrep || findSemgrep() ? semgrepVariants({ treeDir: fixedTree.dir, diff, lang }) : { available: false };
+    base.variants = {
+      engine: lang === "python" ? "python-ast" : "js-scope-scan",
+      pattern: v.pattern,
+      total: v.total,
+      candidates: v.candidates,
+      engine_error: v.engine_error,
+      semgrep: semgrep.available ? { ran: semgrep.ran, reason: semgrep.reason || null, findings: semgrep.findings || [] } : { available: false },
+    };
+  }
 
   const vulnRev = recipe?.vuln_commit || (commit?.parents?.[0] ? commit.parents[0] : `${fixCommit}^`);
   const probes = recipe?.probes || [];
@@ -117,7 +144,7 @@ export async function checkCve(cveId, { repo, ctx }) {
   if (!probes.length) {
     base.verdict = "cannot_test";
     base.reason =
-      "no dynamic harness exists for this CVE in this build. The fix commit, the changed code and the sibling candidates are reported, but nothing was executed, so the fix is neither confirmed nor refuted.";
+      "no dynamic harness exists for this CVE in this build. The fix commit, the changed code and the variant candidates are reported, but nothing was executed, so the fix is neither confirmed nor refuted.";
     return base;
   }
 
@@ -196,7 +223,6 @@ export async function sweep({ repo, cves, ctx, discover = false, limit = 50, cro
   }
 
   const residuals = cross ? await crossProbes(results, ctx) : [];
-
   const ranked = results
     .map((r) => ({ ...r, rank: rankOf(r, residuals) }))
     .sort((a, b) => b.rank - a.rank || (b.nvd?.cvss?.score || 0) - (a.nvd?.cvss?.score || 0) || a.cve.localeCompare(b.cve));
@@ -210,6 +236,7 @@ export async function sweep({ repo, cves, ctx, discover = false, limit = 50, cro
       fixed: results.filter((r) => r.verdict === "fixed").length,
       cannot_test: results.filter((r) => r.verdict === "cannot_test").length,
       residuals: residuals.filter((r) => r.triggered).length,
+      variants: results.reduce((n, r) => n + (r.variants?.candidates?.length || 0), 0),
     },
     residuals,
     results: ranked,

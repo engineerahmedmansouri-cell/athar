@@ -1,0 +1,369 @@
+{
+  "repo": "minimistjs/minimist",
+  "generated_at": "2026-12-27T13:25:07.622Z",
+  "counts": {
+    "cves": 2,
+    "bypassable": 0,
+    "incomplete": 1,
+    "variants": 0,
+    "cannot_test": 0
+  },
+  "findings": [
+    {
+      "kind": "incomplete-fix",
+      "cve": "CVE-2020-7598",
+      "class": "prototype-pollution",
+      "cvss": 5.6,
+      "file": null,
+      "detail": "the CVE-2021-44906 payload still fires on the CVE-2020-7598 fix (38a4d1caead7): argv key _.constructor.constructor.prototype reached Function.prototype",
+      "proof": "node bin/athar.mjs sweep --repo minimistjs/minimist --cves CVE-2021-44906,CVE-2020-7598"
+    }
+  ],
+  "results": [
+    {
+      "cve": "CVE-2020-7598",
+      "repo": "minimistjs/minimist",
+      "generated_at": "2026-12-27T13:25:07.267Z",
+      "nvd": {
+        "description": "minimist before 1.2.2 could be tricked into adding or modifying properties of Object.prototype using a \"constructor\" or \"__proto__\" payload.",
+        "cvss": {
+          "score": 5.6,
+          "severity": "MEDIUM",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L",
+          "metric": "cvssMetricV31"
+        },
+        "cwes": [
+          "CWE-1321"
+        ],
+        "published": "2020-03-11T23:15:11.917",
+        "reference_count": 4,
+        "pull_requests": []
+      },
+      "osv": {
+        "id": "CVE-2020-7598",
+        "aliases": [
+          "GHSA-vh95-rmgr-6w4m"
+        ],
+        "summary": "",
+        "fixed_versions": [],
+        "commit_refs": 0,
+        "cwes": []
+      },
+      "resolution": {
+        "source": "recipe-pin",
+        "sources": [
+          "recipe-pin"
+        ],
+        "candidates": [
+          "recipe-pin:38a4d1caead7"
+        ]
+      },
+      "fix": {
+        "commit": "38a4d1caead72ef99e824bb420a2528eec03d9ab",
+        "short": "38a4d1caead7",
+        "source": "recipe-pin",
+        "sources": [
+          "recipe-pin"
+        ],
+        "agreement": [],
+        "subject": "even more aggressive checks for protocol pollution",
+        "author": "substack",
+        "date": "2020-03-10T09:08:00-10:00",
+        "tags": [],
+        "stats": {
+          "files": 2,
+          "added": 13,
+          "removed": 5,
+          "test_files": [
+            "test/proto.js"
+          ],
+          "source_files": [
+            "index.js"
+          ]
+        },
+        "fix_style": "allowlist",
+        "vuln_class": "prototype-pollution",
+        "signals": [
+          "allowlist"
+        ],
+        "patch_evidence": {
+          "added_lines": 11,
+          "removed_lines": 3,
+          "sample_added": [
+            "        for (var i = 0; i < keys.length-1; i++) {",
+            "            var key = keys[i];",
+            "            if (key === '__proto__') return;",
+            "            if (o[key] === Object.prototype || o[key] === Number.prototype",
+            "                || o[key] === String.prototype) o[key] = {};",
+            "            if (o[key] === Array.prototype) o[key] = [];"
+          ],
+          "sample_removed": [
+            "        keys.slice(0,-1).forEach(function (key) {",
+            "            if (o[key] === {}.__proto__) o[key] = {};",
+            "        });"
+          ]
+        },
+        "lang": "js"
+      },
+      "static": {
+        "tokens": [
+          "__proto__"
+        ],
+        "candidates": [
+          {
+            "token": "__proto__",
+            "file": "index.js",
+            "line": 73,
+            "in_patched_file": true,
+            "snippet": "if (key === '__proto__') return;"
+          },
+          {
+            "token": "__proto__",
+            "file": "index.js",
+            "line": 82,
+            "in_patched_file": true,
+            "snippet": "if (key === '__proto__') return;"
+          }
+        ],
+        "total_hits": 2,
+        "scanned_files": 5
+      },
+      "variants": {
+        "engine": "js-scope-scan",
+        "pattern": {
+          "sinks": [
+            "__proto__",
+            "key"
+          ],
+          "guards": [
+            "length",
+            "Object",
+            "prototype",
+            "Number",
+            "String",
+            "Array"
+          ],
+          "patched_files": [
+            "index.js",
+            "test/proto.js"
+          ],
+          "dropped_sinks": [
+            "slice",
+            "forEach",
+            "keys"
+          ],
+          "functions_scanned": 3
+        },
+        "total": 0,
+        "candidates": [],
+        "engine_error": null,
+        "semgrep": {
+          "available": false
+        }
+      },
+      "dynamic": {
+        "vuln_commit": "13c01a5327736903704984b7f65616b8476850cc",
+        "fixed_commit": "38a4d1caead72ef99e824bb420a2528eec03d9ab",
+        "probes": [
+          {
+            "id": "constructor-prototype",
+            "note": "argv key constructor.prototype must not reach Object.prototype",
+            "vuln": {
+              "triggered": true,
+              "detail": "argv key constructor.prototype reached Object.prototype",
+              "duration_ms": 22,
+              "metrics": null
+            },
+            "fixed": {
+              "triggered": false,
+              "detail": "argv key constructor.prototype was rejected",
+              "duration_ms": 19,
+              "metrics": null
+            }
+          }
+        ],
+        "status": "ran",
+        "setup": {
+          "vuln": true,
+          "fixed": true
+        }
+      },
+      "verdict": "fixed",
+      "reason": "all 1 reproducing probe(s) stop triggering on the fix commit",
+      "rank": 3
+    },
+    {
+      "cve": "CVE-2021-44906",
+      "repo": "minimistjs/minimist",
+      "generated_at": "2026-12-27T13:25:07.429Z",
+      "nvd": {
+        "description": "Minimist <=1.2.5 is vulnerable to Prototype Pollution via file index.js, function setKey() (lines 69-95).",
+        "cvss": {
+          "score": 9.8,
+          "severity": "CRITICAL",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "metric": "cvssMetricV31"
+        },
+        "cwes": [
+          "CWE-1321"
+        ],
+        "published": "2022-03-17T16:15:07.510",
+        "reference_count": 12,
+        "pull_requests": []
+      },
+      "osv": {
+        "id": "CVE-2021-44906",
+        "aliases": [
+          "GHSA-xvch-5gv4-984h"
+        ],
+        "summary": "",
+        "fixed_versions": [],
+        "commit_refs": 0,
+        "cwes": []
+      },
+      "resolution": {
+        "source": "recipe-pin",
+        "sources": [
+          "recipe-pin"
+        ],
+        "candidates": [
+          "recipe-pin:c2b981977fa8"
+        ]
+      },
+      "fix": {
+        "commit": "c2b981977fa834b223b408cfb860f933c9811e4d",
+        "short": "c2b981977fa8",
+        "source": "recipe-pin",
+        "sources": [
+          "recipe-pin"
+        ],
+        "agreement": [],
+        "subject": "isConstructorOrProto adapted from PR",
+        "author": "substack",
+        "date": "2022-03-21T16:45:18-10:00",
+        "tags": [],
+        "stats": {
+          "files": 1,
+          "added": 6,
+          "removed": 2,
+          "test_files": [],
+          "source_files": [
+            "index.js"
+          ]
+        },
+        "fix_style": "allowlist+type-check",
+        "vuln_class": "prototype-pollution",
+        "signals": [
+          "allowlist",
+          "type-check"
+        ],
+        "patch_evidence": {
+          "added_lines": 6,
+          "removed_lines": 2,
+          "sample_added": [
+            "            if (isConstructorOrProto(o, key)) return;",
+            "        if (isConstructorOrProto(o, key)) return;",
+            "",
+            "function isConstructorOrProto (obj, key) {",
+            "    return key === 'constructor' && typeof obj[key] === 'function' || key === '__proto__';",
+            "}"
+          ],
+          "sample_removed": [
+            "            if (key === '__proto__') return;",
+            "        if (key === '__proto__') return;"
+          ]
+        },
+        "lang": "js"
+      },
+      "static": {
+        "tokens": [
+          "__proto__"
+        ],
+        "candidates": [
+          {
+            "token": "__proto__",
+            "file": "index.js",
+            "line": 248,
+            "in_patched_file": true,
+            "snippet": "return key === 'constructor' && typeof obj[key] === 'function' || key === '__proto__';"
+          }
+        ],
+        "total_hits": 1,
+        "scanned_files": 5
+      },
+      "variants": {
+        "engine": "js-scope-scan",
+        "pattern": {
+          "sinks": [
+            "__proto__",
+            "key"
+          ],
+          "guards": [
+            "isConstructorOrProto",
+            "obj",
+            "constructor"
+          ],
+          "patched_files": [
+            "index.js"
+          ],
+          "dropped_sinks": [],
+          "functions_scanned": 4
+        },
+        "total": 0,
+        "candidates": [],
+        "engine_error": null,
+        "semgrep": {
+          "available": false
+        }
+      },
+      "dynamic": {
+        "vuln_commit": "bc8ecee43875261f4f17eb20b1243d3ed15e70eb",
+        "fixed_commit": "c2b981977fa834b223b408cfb860f933c9811e4d",
+        "probes": [
+          {
+            "id": "constructor-chain",
+            "note": "argv key _.constructor.constructor.prototype must not reach Function.prototype",
+            "vuln": {
+              "triggered": true,
+              "detail": "argv key _.constructor.constructor.prototype reached Function.prototype",
+              "duration_ms": 21,
+              "metrics": null
+            },
+            "fixed": {
+              "triggered": false,
+              "detail": "argv key _.constructor.constructor.prototype was rejected",
+              "duration_ms": 19,
+              "metrics": null
+            }
+          }
+        ],
+        "status": "ran",
+        "setup": {
+          "vuln": true,
+          "fixed": true
+        }
+      },
+      "verdict": "fixed",
+      "reason": "all 1 reproducing probe(s) stop triggering on the fix commit",
+      "rank": 2
+    }
+  ],
+  "residuals": [
+    {
+      "probe_from": "CVE-2021-44906",
+      "probe_id": "constructor-chain",
+      "applied_to_cve": "CVE-2020-7598",
+      "applied_to_fix": "38a4d1caead7",
+      "triggered": true,
+      "detail": "argv key _.constructor.constructor.prototype reached Function.prototype"
+    },
+    {
+      "probe_from": "CVE-2020-7598",
+      "probe_id": "constructor-prototype",
+      "applied_to_cve": "CVE-2021-44906",
+      "applied_to_fix": "c2b981977fa8",
+      "triggered": false,
+      "detail": "argv key constructor.prototype was rejected"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Patch-residue report — minimistjs/minimist
 
-Generated 2026-12-27T12:11:42.746Z. 2 CVE(s): 0 bypassable, 2 fixed, 0 cannot test. Cross-CVE residuals: 1.
+Generated 2026-12-27T13:24:50.287Z. 2 CVE(s): 0 bypassable, 2 fixed, 0 cannot test. Cross-CVE residuals: 1.
 
 | CVE | CVSS | class | verdict | fix commit | probes | reason |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Verdict semantics: `fixed` means the authored probe no longer triggers on the fi
 
 # Patch-residue report — lodash/lodash
 
-Generated 2026-12-27T12:11:45.206Z. 2 CVE(s): 0 bypassable, 2 fixed, 0 cannot test. Cross-CVE residuals: 0.
+Generated 2026-12-27T13:24:50.738Z. 2 CVE(s): 0 bypassable, 2 fixed, 0 cannot test. Cross-CVE residuals: 0.
 
 | CVE | CVSS | class | verdict | fix commit | probes | reason |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ Verdict semantics: `fixed` means the authored probe no longer triggers on the fi
 
 # Patch-residue report — chalk/ansi-regex
 
-Generated 2026-12-27T12:11:51.161Z. 1 CVE(s): 0 bypassable, 1 fixed, 0 cannot test. Cross-CVE residuals: 0.
+Generated 2026-12-27T13:24:56.544Z. 1 CVE(s): 0 bypassable, 1 fixed, 0 cannot test. Cross-CVE residuals: 0.
 
 | CVE | CVSS | class | verdict | fix commit | probes | reason |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Verdict semantics: `fixed` means the authored probe no longer triggers on the fi
 
 # Patch-residue report — npm/node-semver
 
-Generated 2026-12-27T12:12:04.822Z. 1 CVE(s): 0 bypassable, 1 fixed, 0 cannot test. Cross-CVE residuals: 0.
+Generated 2026-12-27T13:25:01.174Z. 1 CVE(s): 0 bypassable, 1 fixed, 0 cannot test. Cross-CVE residuals: 0.
 
 | CVE | CVSS | class | verdict | fix commit | probes | reason |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ Verdict semantics: `fixed` means the authored probe no longer triggers on the fi
 
 # Patch-residue report — json5/json5
 
-Generated 2026-12-27T12:12:05.890Z. 1 CVE(s): 0 bypassable, 1 fixed, 0 cannot test. Cross-CVE residuals: 0.
+Generated 2026-12-27T13:25:01.484Z. 1 CVE(s): 0 bypassable, 1 fixed, 0 cannot test. Cross-CVE residuals: 0.
 
 | CVE | CVSS | class | verdict | fix commit | probes | reason |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ Verdict semantics: `fixed` means the authored probe no longer triggers on the fi
 
 # Patch-residue report — psf/requests
 
-Generated 2026-12-27T12:12:07.410Z. 1 CVE(s): 0 bypassable, 1 fixed, 0 cannot test. Cross-CVE residuals: 0.
+Generated 2026-12-27T13:25:01.902Z. 1 CVE(s): 0 bypassable, 1 fixed, 0 cannot test. Cross-CVE residuals: 0.
 
 | CVE | CVSS | class | verdict | fix commit | probes | reason |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ Verdict semantics: `fixed` means the authored probe no longer triggers on the fi
 
 # Patch-residue report — pallets/jinja
 
-Generated 2026-12-27T12:12:08.823Z. 1 CVE(s): 0 bypassable, 1 fixed, 0 cannot test. Cross-CVE residuals: 0.
+Generated 2026-12-27T13:25:02.378Z. 1 CVE(s): 0 bypassable, 1 fixed, 0 cannot test. Cross-CVE residuals: 0.
 
 | CVE | CVSS | class | verdict | fix commit | probes | reason |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -85,10 +85,10 @@ Verdict semantics: `fixed` means the authored probe no longer triggers on the fi
 
 # Patch-residue report — tlsfuzzer/python-ecdsa
 
-Generated 2026-12-27T12:12:09.359Z. 1 CVE(s): 0 bypassable, 0 fixed, 1 cannot test. Cross-CVE residuals: 0.
+Generated 2026-12-27T13:25:07.208Z. 1 CVE(s): 0 bypassable, 0 fixed, 1 cannot test. Cross-CVE residuals: 0.
 
 | CVE | CVSS | class | verdict | fix commit | probes | reason |
 | --- | --- | --- | --- | --- | --- | --- |
-| CVE-2024-23342 | 7.4 | ? | **CANNOT TEST** | `—` | — | no fix commit could be located: NVD references contain no commit for this repository, and no commit message in the cloned history mentions the CVE. A maintainer fix may exist under a different repository or in a private  |
+| CVE-2024-23342 | 7.4 | ? | **CANNOT TEST** | `—` | — | no fix commit could be located: OSV and NVD references contain no commit for this repository, and no commit message in the cloned history mentions the CVE. A maintainer fix may exist under a different repository or in a  |
 
 Verdict semantics: `fixed` means the authored probe no longer triggers on the fix commit. It does not mean the project is secure. `cannot_test` means nothing was executed, not that the fix is absent.
