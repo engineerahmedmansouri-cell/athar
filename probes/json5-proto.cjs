@@ -4,7 +4,10 @@
 // carrying "__proto__" as an own key.
 const path = require("path");
 const root = process.env.ATHAR_TARGET;
-const JSON5 = require(path.join(root, "lib", "index.js"));
+// ATHAR_ENTRY lets the variant engine point the same payload at a candidate module.
+const entry = process.env.ATHAR_ENTRY || null;
+void entry;
+const JSON5 = require(path.resolve(root, process.env.ATHAR_ENTRY || "lib/index.js"));
 
 const obj = JSON5.parse('{"__proto__": {"atharInherited": "yes"}}');
 const inherited = obj.atharInherited === "yes";
