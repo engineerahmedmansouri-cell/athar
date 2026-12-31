@@ -2,7 +2,10 @@
 // Triggered = Object.prototype gained a property from attacker-controlled argv.
 const path = require("path");
 const root = process.env.ATHAR_TARGET;
-const minimist = require(path.join(root, "index.js"));
+// ATHAR_ENTRY lets the variant engine point the same payload at a candidate module.
+const entry = process.env.ATHAR_ENTRY || null;
+void entry;
+const minimist = require(path.resolve(root, process.env.ATHAR_ENTRY || "index.js"));
 
 delete Object.prototype.atharPolluted;
 minimist(["--constructor.prototype.atharPolluted=yes"]);

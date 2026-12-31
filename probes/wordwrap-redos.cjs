@@ -1,7 +1,10 @@
 // CVE-2023-26115: backtracking in word-wrap's whitespace handling.
 const path = require("path");
 const root = process.env.ATHAR_TARGET;
-const wrap = require(path.join(root, "index.js"));
+// ATHAR_ENTRY lets the variant engine point the same payload at a candidate module.
+const entry = process.env.ATHAR_ENTRY || null;
+void entry;
+const wrap = require(path.resolve(root, process.env.ATHAR_ENTRY || "index.js"));
 
 const budgetMs = 1500;
 let worst = 0;
