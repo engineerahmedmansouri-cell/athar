@@ -10,6 +10,7 @@ import { parseCommit } from "./diff.mjs";
 import { classify } from "./classify.mjs";
 import { siblingScan } from "./siblings.mjs";
 import { findVariants, semgrepVariants, findSemgrep } from "./variants.mjs";
+import { buildIndex } from "./dataflow.mjs";
 import { runProbe, runSetup } from "./probe.mjs";
 import { findRecipe, recipesForRepo, allRecipes, repos } from "./recipes.mjs";
 import { ensureDir, nowIso } from "./util.mjs";
@@ -124,14 +125,17 @@ export async function checkCve(cveId, { repo, ctx }) {
   base.static = scan;
 
   if (ctx.variants) {
-    const v = findVariants({ treeDir: fixedTree.dir, diff, lang });
-    const semgrep = ctx.semgrep || findSemgrep() ? semgrepVariants({ treeDir: fixedTree.dir, diff, lang }) : { available: false };
+    const index = buildIndex({ treeDir: fixedTree.dir, lang });
+    const v = findVariants({ treeDir: fixedTree.dir, diff, lang, vulnClass: cls.vulnClass, index });
+    const semgrep = (ctx.semgrep && findSemgrep()) ? semgrepVariants({ treeDir: fixedTree.dir, diff, pattern: v.pattern, lang }) : { available: false };
     base.variants = {
-      engine: lang === "python" ? "python-ast" : "js-scope-scan",
+      engine: v.engines.join("+"),
       pattern: v.pattern,
       total: v.total,
       candidates: v.candidates,
-      engine_error: v.engine_error,
+      notes: v.notes,
+      reachability: v.reachability,
+      engine_error: index.error || null,
       semgrep: semgrep.available ? { ran: semgrep.ran, reason: semgrep.reason || null, findings: semgrep.findings || [] } : { available: false },
     };
   }
@@ -170,7 +174,51 @@ export async function checkCve(cveId, { repo, ctx }) {
   const verdict = decide(dynamic.probes);
   base.verdict = verdict.verdict;
   base.reason = verdict.reason;
+
+  // A static candidate can be settled by running the CVE's own payload against the
+  // candidate module: same probe, different entry file. Only JavaScript modules can
+  // be swapped this way, and only when the recipe names the entry it normally uses.
+  if (base.variants?.candidates?.length && recipe?.entry && lang === "js") {
+    base.variants.confirmation = confirmCandidates({
+      candidates: base.variants.candidates,
+      probes: recipe.probes,
+      entry: recipe.entry,
+      treeDir: fixedTree.dir,
+      timeoutMs: ctx.probeTimeout,
+      log: ctx.log,
+    });
+  }
   return base;
+}
+
+export function confirmCandidates({ candidates, probes, entry, treeDir, timeoutMs = 20000, log = () => {} }) {
+  const runs = [];
+  const targets = candidates
+    .filter((c) => /\.(c|m)?js$/.test(c.file) && c.file !== entry)
+    .sort((a, b) => Number(b.kind === "duplicate") - Number(a.kind === "duplicate"))
+    .slice(0, 5);
+  // The probe is run once per candidate module. That proves the payload fires when
+  // this module is what gets loaded; it does not prove the candidate function is the
+  // one on the path, so the result is recorded as module scope.
+  const byFile = new Map();
+  for (const c of targets) {
+    if (!byFile.has(c.file)) byFile.set(c.file, []);
+    byFile.get(c.file).push(c);
+  }
+  for (const [file, group] of byFile) {
+    let hit = null;
+    for (const probe of probes) {
+      const run = runProbe({ probe, lang: "js", treeDir, timeoutMs, env: { ATHAR_ENTRY: file } });
+      if (run.triggered) { hit = { probe: probe.id, detail: run.detail, scope: "module" }; break; }
+    }
+    for (const c of group) {
+      c.confirmed = !!hit;
+      c.confirmed_by = hit;
+    }
+    runs.push({ file, lines: group.map((c) => c.line), confirmed: !!hit, probe: hit ? hit.probe : null, detail: hit ? hit.detail : null, scope: "module" });
+    log(`candidate module ${file} ${hit ? `CONFIRMED by ${hit.probe} (module scope)` : "not reproduced"}`);
+  }
+  return { entry, tested: runs.length, confirmed: runs.filter((r) => r.confirmed).length, scope: "module", runs };
 }
 
 export function decide(probeRuns) {

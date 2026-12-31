@@ -29,16 +29,47 @@ export function renderCheck(r) {
       L.push(`| ${p.id} | ${p.vuln.triggered ? "triggers" : "clean"} | ${p.fixed.triggered ? "STILL TRIGGERS" : "clean"} | ${escapeCell(p.fixed.detail || p.vuln.detail || "")} |`);
     }
   }
-  if (r.variants?.candidates?.length) {
+  if (r.variants) {
+    const v = r.variants;
+    const pat = v.pattern || {};
     L.push("");
-    L.push(`## Variant candidates (${r.variants.engine}, sinks: ${r.variants.pattern.sinks.join(", ") || "none"}; guards: ${r.variants.pattern.guards.slice(0, 4).join(", ") || "none"})`);
+    L.push("## Variant analysis");
     L.push("");
-    for (const c of r.variants.candidates.slice(0, 8)) {
-      L.push(`- \`${c.file}:${c.line}\` ${c.function}() reaches \`${c.sink}\`${c.in_patched_file ? " — inside the patched file" : ""}`);
+    const guard = pat.guard && pat.guard.kind !== "none"
+      ? `${pat.guard.kind}${pat.guard.var ? ` on \`${pat.guard.var}\`` : ""}${pat.guard.literals?.length ? ` (${pat.guard.literals.join(", ")})` : ""}${pat.guard.helpers?.length ? ` via ${pat.guard.helpers.join(", ")}()` : ""}${pat.guard.prefixes?.length ? ` (${pat.guard.prefixes.join(", ")})` : ""}`
+      : "none found in the patch";
+    let sink = "none recognised in the patch";
+    if (pat.sink && pat.sink.kind !== "none") {
+      sink = pat.sink.kind;
+      if (pat.sink.call) sink += " `" + pat.sink.call + "()`";
+      if (pat.sink.key) sink += " on `" + pat.sink.key + "`";
+      if (pat.sink.file) sink += " at `" + pat.sink.file + ":" + pat.sink.line + "`";
+      if (pat.sink.from_removed) sink += " (the write the fix deleted)";
     }
-    if (r.variants.semgrep?.ran) L.push(`- semgrep: ${r.variants.semgrep.findings.length} additional hit(s)`);
+    L.push(`- Engine: ${v.engine}. Guard: ${guard}. Sink: ${sink}.`);
+    if (v.reachability) L.push(`- Indexed ${v.reachability.functions} function(s); entry point(s): ${v.reachability.entries.join(", ") || "none found"}; ${v.reachability.reachable} reachable from them.`);
     L.push("");
-    L.push("Candidates, not findings: the fix's guard is absent from that function, which makes it worth reading.");
+    if (v.candidates?.length) {
+      L.push("| kind | where | what | evidence |");
+      L.push("| --- | --- | --- | --- |");
+      for (const c of v.candidates.slice(0, 10)) {
+        const flags = [
+          c.kind === "duplicate" ? `${Math.round((c.similarity || 0) * 100)}% copy of \`${c.of}\`` : `same ${c.kind} as the fix`,
+          c.tainted ? "key comes from a parameter" : "key not traced to a parameter",
+          c.public ? "public" : "not public",
+          c.reachable ? "reachable from the entry point" : "no call path from the entry point",
+          c.confirmed === true ? `**payload fires through this module** (probe \`${c.confirmed_by?.probe}\`; module scope, site not isolated)` : c.confirmed === false ? "payload did not fire with this module as entry" : "not run",
+        ];
+        L.push(`| ${c.kind} | \`${c.file}:${c.line}\` ${c.function}() | ${escapeCell(c.detail || "")} | ${flags.join("; ")} |`);
+      }
+      L.push("");
+      L.push("A candidate is a place to read, not a proof. `confirmed` means the CVE's own payload fired when the probe was pointed at that module; it does not prove an attacker can reach it.");
+    } else {
+      L.push("No variant candidates: no site in the fixed tree performs the guarded operation without an equivalent guard.");
+    }
+    for (const n of (v.notes || []).slice(0, 6)) L.push(`- ${n}`);
+    if (v.semgrep?.ran) L.push(`- semgrep: ${v.semgrep.findings.length} additional hit(s)`);
+    else if (v.semgrep?.reason) L.push(`- semgrep: not run (${v.semgrep.reason})`);
   }
   if (r.static?.candidates?.length) {
     L.push("");
@@ -91,7 +122,7 @@ export function renderHunt(h) {
   const L = [];
   L.push(`# Hunt — ${h.repo}`);
   L.push("");
-  L.push(`Generated ${h.generated_at}. ${h.counts.cves} CVE(s) swept: ${h.counts.bypassable} bypassable, ${h.counts.incomplete} incomplete fix(es), ${h.counts.variants} sibling variant candidate(s), ${h.counts.cannot_test} not testable.`);
+  L.push(`Generated ${h.generated_at}. ${h.counts.cves} CVE(s) swept: ${h.counts.bypassable} bypassable, ${h.counts.incomplete} incomplete fix(es), ${h.counts.duplicates} duplicate fix(es), ${h.counts.variants} sibling variant candidate(s), ${h.counts.cannot_test} not testable.`);
   L.push("");
   if (!h.findings.length) {
     L.push("No findings: every CVE with a harness was confirmed fixed and no sibling variant candidate survived.");
@@ -105,6 +136,6 @@ export function renderHunt(h) {
     );
   });
   L.push("");
-  L.push("Kinds: `bypassable` = a probe still fires on the fix commit. `incomplete-fix` = a later CVE's payload still fires on an earlier fix of the same class. `sibling-variant` = a function elsewhere reaches the same sink and carries none of the guards the fix introduced (a place to read, not a proof). `cannot-test` = nothing was executed.");
+  L.push("Kinds: `bypassable` = a probe still fires on the fix commit. `incomplete-fix` = a later CVE's payload still fires on an earlier fix of the same class. `duplicate-fix` = another copy of the patched function (typically another build artifact) still lacks the guard; `sibling-variant` = a function elsewhere performs the same guarded operation without an equivalent guard (a place to read, not a proof). `cannot-test` = nothing was executed.");
   return L.join("\n") + "\n";
 }

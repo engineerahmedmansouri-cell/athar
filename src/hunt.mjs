@@ -4,7 +4,7 @@
 import { sweep } from "./pipeline.mjs";
 import { nowIso } from "./util.mjs";
 
-const WEIGHT = { bypassable: 100, "incomplete-fix": 90, "sibling-variant": 60, "cannot-test": 5 };
+const WEIGHT = { bypassable: 100, "incomplete-fix": 90, "duplicate-fix": 80, "sibling-variant": 60, "cannot-test": 5 };
 
 export async function hunt({ repo, ctx, limit = 50 }) {
   const s = await sweep({ repo, ctx, cross: true, limit });
@@ -23,13 +23,23 @@ export async function hunt({ repo, ctx, limit = 50 }) {
       });
     }
     for (const v of r.variants?.candidates || []) {
+      const kind = v.kind === "duplicate" ? "duplicate-fix" : "sibling-variant";
+      const why = v.kind === "duplicate"
+        ? `near-copy of the patched function (${Math.round((v.similarity || 0) * 100)}% similar) with the guard missing`
+        : `function ${v.function}() performs the guarded operation without the guard the fix added`;
+      const extra = v.confirmed === true
+        ? `; the CVE payload fires with this module as the entry point (module scope, not site-isolated)`
+        : v.confirmed === false
+          ? "; the probe did not reproduce it with this module as the entry point"
+          : "";
       findings.push({
-        kind: "sibling-variant",
+        kind,
         cve: r.cve,
         class: r.fix?.vuln_class,
         cvss: r.nvd?.cvss?.score ?? null,
         file: `${v.file}:${v.line}`,
-        detail: `function ${v.function} reaches ${v.sink} and lacks the guard the fix added (${(r.variants.pattern.guards || []).slice(0, 3).join(", ") || "none extracted"})`,
+        detail: `${why}${extra}`,
+        confirmed: v.confirmed === true,
         proof: `node bin/athar.mjs check --cve ${r.cve} --json | jq '.variants.candidates'`,
       });
     }
@@ -68,6 +78,7 @@ export async function hunt({ repo, ctx, limit = 50 }) {
       bypassable: findings.filter((f) => f.kind === "bypassable").length,
       incomplete: findings.filter((f) => f.kind === "incomplete-fix").length,
       variants: findings.filter((f) => f.kind === "sibling-variant").length,
+      duplicates: findings.filter((f) => f.kind === "duplicate-fix").length,
       cannot_test: findings.filter((f) => f.kind === "cannot-test").length,
     },
     findings,
