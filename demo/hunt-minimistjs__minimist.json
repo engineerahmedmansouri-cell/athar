@@ -1,11 +1,12 @@
 {
   "repo": "minimistjs/minimist",
-  "generated_at": "2026-12-27T13:25:07.622Z",
+  "generated_at": "2026-12-31T11:03:25.758Z",
   "counts": {
     "cves": 2,
     "bypassable": 0,
     "incomplete": 1,
     "variants": 0,
+    "duplicates": 0,
     "cannot_test": 0
   },
   "findings": [
@@ -23,7 +24,7 @@
     {
       "cve": "CVE-2020-7598",
       "repo": "minimistjs/minimist",
-      "generated_at": "2026-12-27T13:25:07.267Z",
+      "generated_at": "2026-12-31T11:03:25.588Z",
       "nvd": {
         "description": "minimist before 1.2.2 could be tricked into adding or modifying properties of Object.prototype using a \"constructor\" or \"__proto__\" payload.",
         "cvss": {
@@ -129,33 +130,71 @@
         "scanned_files": 5
       },
       "variants": {
-        "engine": "js-scope-scan",
+        "engine": "js-token",
         "pattern": {
-          "sinks": [
-            "__proto__",
-            "key"
-          ],
-          "guards": [
-            "length",
-            "Object",
-            "prototype",
-            "Number",
-            "String",
-            "Array"
-          ],
+          "guard": {
+            "kind": "literal-set",
+            "var": "key",
+            "literals": [
+              "__proto__"
+            ],
+            "ids": [
+              "key",
+              "__proto__"
+            ],
+            "file": "index.js",
+            "line": 73,
+            "text": "if (key === '__proto__') return;",
+            "helpers": []
+          },
+          "sink": {
+            "kind": "computed-write",
+            "file": "index.js",
+            "line": 74,
+            "target": "o",
+            "key": "key",
+            "keyLiteral": false,
+            "text": "if (o[key] === undefined) o[key] = {};",
+            "score": 10
+          },
+          "substitution": null,
           "patched_files": [
-            "index.js",
-            "test/proto.js"
+            "index.js"
           ],
-          "dropped_sinks": [
-            "slice",
-            "forEach",
-            "keys"
+          "patched_functions": [
+            {
+              "id": "index.js:69:setKey",
+              "file": "index.js",
+              "name": "setKey",
+              "line": 69,
+              "end": 95
+            }
           ],
-          "functions_scanned": 3
+          "guard_lines": [
+            "index.js:73",
+            "index.js:82"
+          ],
+          "added_files": [
+            "index.js"
+          ],
+          "recognised": true
         },
         "total": 0,
         "candidates": [],
+        "notes": [
+          "index.js:74 is the fixed site, guarded (literal comparison on key before the sink)",
+          "index.js:76 is the fixed site, guarded (literal comparison on key before the sink)",
+          "index.js:77 is the fixed site, guarded (literal comparison on key before the sink)",
+          "index.js:87 is the fixed site, guarded (literal comparison on key before the sink)",
+          "index.js:93 is the fixed site, guarded (literal comparison on key before the sink)"
+        ],
+        "reachability": {
+          "entries": [
+            "index.js"
+          ],
+          "functions": 20,
+          "reachable": 6
+        },
         "engine_error": null,
         "semgrep": {
           "available": false
@@ -171,13 +210,13 @@
             "vuln": {
               "triggered": true,
               "detail": "argv key constructor.prototype reached Object.prototype",
-              "duration_ms": 22,
+              "duration_ms": 15,
               "metrics": null
             },
             "fixed": {
               "triggered": false,
               "detail": "argv key constructor.prototype was rejected",
-              "duration_ms": 19,
+              "duration_ms": 16,
               "metrics": null
             }
           }
@@ -195,7 +234,7 @@
     {
       "cve": "CVE-2021-44906",
       "repo": "minimistjs/minimist",
-      "generated_at": "2026-12-27T13:25:07.429Z",
+      "generated_at": "2026-12-31T11:03:25.651Z",
       "nvd": {
         "description": "Minimist <=1.2.5 is vulnerable to Prototype Pollution via file index.js, function setKey() (lines 69-95).",
         "cvss": {
@@ -292,25 +331,79 @@
         "scanned_files": 5
       },
       "variants": {
-        "engine": "js-scope-scan",
+        "engine": "js-token",
         "pattern": {
-          "sinks": [
-            "__proto__",
-            "key"
-          ],
-          "guards": [
-            "isConstructorOrProto",
-            "obj",
-            "constructor"
-          ],
+          "guard": {
+            "kind": "helper-call",
+            "var": "key",
+            "helpers": [
+              "isConstructorOrProto"
+            ],
+            "literals": [],
+            "ids": [
+              "isConstructorOrProto",
+              "o",
+              "key"
+            ],
+            "file": "index.js",
+            "line": 73,
+            "text": "if (isConstructorOrProto(o, key)) return;"
+          },
+          "sink": {
+            "kind": "computed-write",
+            "file": "index.js",
+            "line": 74,
+            "target": "o",
+            "key": "key",
+            "keyLiteral": false,
+            "text": "if (o[key] === undefined) o[key] = {};",
+            "score": 10
+          },
+          "substitution": null,
           "patched_files": [
             "index.js"
           ],
-          "dropped_sinks": [],
-          "functions_scanned": 4
+          "patched_functions": [
+            {
+              "id": "index.js:69:setKey",
+              "file": "index.js",
+              "name": "setKey",
+              "line": 69,
+              "end": 95
+            },
+            {
+              "id": "index.js:247:isConstructorOrProto",
+              "file": "index.js",
+              "name": "isConstructorOrProto",
+              "line": 247,
+              "end": 249
+            }
+          ],
+          "guard_lines": [
+            "index.js:73",
+            "index.js:82"
+          ],
+          "added_files": [
+            "index.js"
+          ],
+          "recognised": true
         },
         "total": 0,
         "candidates": [],
+        "notes": [
+          "index.js:74 is the fixed site, guarded (helper isConstructorOrProto() called before the sink)",
+          "index.js:76 is the fixed site, guarded (helper isConstructorOrProto() called before the sink)",
+          "index.js:77 is the fixed site, guarded (helper isConstructorOrProto() called before the sink)",
+          "index.js:87 is the fixed site, guarded (helper isConstructorOrProto() called before the sink)",
+          "index.js:93 is the fixed site, guarded (helper isConstructorOrProto() called before the sink)"
+        ],
+        "reachability": {
+          "entries": [
+            "index.js"
+          ],
+          "functions": 21,
+          "reachable": 6
+        },
         "engine_error": null,
         "semgrep": {
           "available": false
@@ -326,13 +419,13 @@
             "vuln": {
               "triggered": true,
               "detail": "argv key _.constructor.constructor.prototype reached Function.prototype",
-              "duration_ms": 21,
+              "duration_ms": 26,
               "metrics": null
             },
             "fixed": {
               "triggered": false,
               "detail": "argv key _.constructor.constructor.prototype was rejected",
-              "duration_ms": 19,
+              "duration_ms": 17,
               "metrics": null
             }
           }

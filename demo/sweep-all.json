@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-27T13:25:07.208Z",
+  "generated_at": "2026-12-31T11:03:25.538Z",
   "repos": [
     {
       "repo": "minimistjs/minimist",
-      "generated_at": "2026-12-27T13:24:50.287Z",
+      "generated_at": "2026-12-31T11:02:33.820Z",
       "counts": {
         "total": 2,
         "bypassable": 0,
@@ -34,7 +34,7 @@
         {
           "cve": "CVE-2020-7598",
           "repo": "minimistjs/minimist",
-          "generated_at": "2026-12-27T13:24:49.924Z",
+          "generated_at": "2026-12-31T11:02:33.113Z",
           "nvd": {
             "description": "minimist before 1.2.2 could be tricked into adding or modifying properties of Object.prototype using a \"constructor\" or \"__proto__\" payload.",
             "cvss": {
@@ -140,33 +140,71 @@
             "scanned_files": 5
           },
           "variants": {
-            "engine": "js-scope-scan",
+            "engine": "js-token",
             "pattern": {
-              "sinks": [
-                "__proto__",
-                "key"
-              ],
-              "guards": [
-                "length",
-                "Object",
-                "prototype",
-                "Number",
-                "String",
-                "Array"
-              ],
+              "guard": {
+                "kind": "literal-set",
+                "var": "key",
+                "literals": [
+                  "__proto__"
+                ],
+                "ids": [
+                  "key",
+                  "__proto__"
+                ],
+                "file": "index.js",
+                "line": 73,
+                "text": "if (key === '__proto__') return;",
+                "helpers": []
+              },
+              "sink": {
+                "kind": "computed-write",
+                "file": "index.js",
+                "line": 74,
+                "target": "o",
+                "key": "key",
+                "keyLiteral": false,
+                "text": "if (o[key] === undefined) o[key] = {};",
+                "score": 10
+              },
+              "substitution": null,
               "patched_files": [
-                "index.js",
-                "test/proto.js"
+                "index.js"
               ],
-              "dropped_sinks": [
-                "slice",
-                "forEach",
-                "keys"
+              "patched_functions": [
+                {
+                  "id": "index.js:69:setKey",
+                  "file": "index.js",
+                  "name": "setKey",
+                  "line": 69,
+                  "end": 95
+                }
               ],
-              "functions_scanned": 3
+              "guard_lines": [
+                "index.js:73",
+                "index.js:82"
+              ],
+              "added_files": [
+                "index.js"
+              ],
+              "recognised": true
             },
             "total": 0,
             "candidates": [],
+            "notes": [
+              "index.js:74 is the fixed site, guarded (literal comparison on key before the sink)",
+              "index.js:76 is the fixed site, guarded (literal comparison on key before the sink)",
+              "index.js:77 is the fixed site, guarded (literal comparison on key before the sink)",
+              "index.js:87 is the fixed site, guarded (literal comparison on key before the sink)",
+              "index.js:93 is the fixed site, guarded (literal comparison on key before the sink)"
+            ],
+            "reachability": {
+              "entries": [
+                "index.js"
+              ],
+              "functions": 20,
+              "reachable": 6
+            },
             "engine_error": null,
             "semgrep": {
               "available": false
@@ -182,13 +220,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "argv key constructor.prototype reached Object.prototype",
-                  "duration_ms": 22,
+                  "duration_ms": 17,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "argv key constructor.prototype was rejected",
-                  "duration_ms": 21,
+                  "duration_ms": 15,
                   "metrics": null
                 }
               }
@@ -206,7 +244,7 @@
         {
           "cve": "CVE-2021-44906",
           "repo": "minimistjs/minimist",
-          "generated_at": "2026-12-27T13:24:50.100Z",
+          "generated_at": "2026-12-31T11:02:33.506Z",
           "nvd": {
             "description": "Minimist <=1.2.5 is vulnerable to Prototype Pollution via file index.js, function setKey() (lines 69-95).",
             "cvss": {
@@ -303,25 +341,79 @@
             "scanned_files": 5
           },
           "variants": {
-            "engine": "js-scope-scan",
+            "engine": "js-token",
             "pattern": {
-              "sinks": [
-                "__proto__",
-                "key"
-              ],
-              "guards": [
-                "isConstructorOrProto",
-                "obj",
-                "constructor"
-              ],
+              "guard": {
+                "kind": "helper-call",
+                "var": "key",
+                "helpers": [
+                  "isConstructorOrProto"
+                ],
+                "literals": [],
+                "ids": [
+                  "isConstructorOrProto",
+                  "o",
+                  "key"
+                ],
+                "file": "index.js",
+                "line": 73,
+                "text": "if (isConstructorOrProto(o, key)) return;"
+              },
+              "sink": {
+                "kind": "computed-write",
+                "file": "index.js",
+                "line": 74,
+                "target": "o",
+                "key": "key",
+                "keyLiteral": false,
+                "text": "if (o[key] === undefined) o[key] = {};",
+                "score": 10
+              },
+              "substitution": null,
               "patched_files": [
                 "index.js"
               ],
-              "dropped_sinks": [],
-              "functions_scanned": 4
+              "patched_functions": [
+                {
+                  "id": "index.js:69:setKey",
+                  "file": "index.js",
+                  "name": "setKey",
+                  "line": 69,
+                  "end": 95
+                },
+                {
+                  "id": "index.js:247:isConstructorOrProto",
+                  "file": "index.js",
+                  "name": "isConstructorOrProto",
+                  "line": 247,
+                  "end": 249
+                }
+              ],
+              "guard_lines": [
+                "index.js:73",
+                "index.js:82"
+              ],
+              "added_files": [
+                "index.js"
+              ],
+              "recognised": true
             },
             "total": 0,
             "candidates": [],
+            "notes": [
+              "index.js:74 is the fixed site, guarded (helper isConstructorOrProto() called before the sink)",
+              "index.js:76 is the fixed site, guarded (helper isConstructorOrProto() called before the sink)",
+              "index.js:77 is the fixed site, guarded (helper isConstructorOrProto() called before the sink)",
+              "index.js:87 is the fixed site, guarded (helper isConstructorOrProto() called before the sink)",
+              "index.js:93 is the fixed site, guarded (helper isConstructorOrProto() called before the sink)"
+            ],
+            "reachability": {
+              "entries": [
+                "index.js"
+              ],
+              "functions": 21,
+              "reachable": 6
+            },
             "engine_error": null,
             "semgrep": {
               "available": false
@@ -337,13 +429,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "argv key _.constructor.constructor.prototype reached Function.prototype",
-                  "duration_ms": 18,
+                  "duration_ms": 19,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "argv key _.constructor.constructor.prototype was rejected",
-                  "duration_ms": 18,
+                  "duration_ms": 15,
                   "metrics": null
                 }
               }
@@ -362,21 +454,21 @@
     },
     {
       "repo": "lodash/lodash",
-      "generated_at": "2026-12-27T13:24:50.738Z",
+      "generated_at": "2026-12-31T11:02:37.076Z",
       "counts": {
         "total": 2,
         "bypassable": 0,
         "fixed": 2,
         "cannot_test": 0,
         "residuals": 0,
-        "variants": 0
+        "variants": 9
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2020-8203",
           "repo": "lodash/lodash",
-          "generated_at": "2026-12-27T13:24:50.330Z",
+          "generated_at": "2026-12-31T11:02:34.402Z",
           "nvd": {
             "description": "Prototype pollution attack when using _.zipObjectDeep in lodash before 4.17.20.",
             "cvss": {
@@ -462,28 +554,272 @@
             "note": "no recognisable sink in the removed lines"
           },
           "variants": {
-            "engine": "js-scope-scan",
+            "engine": "js-token",
             "pattern": {
-              "sinks": [],
-              "guards": [
-                "key",
-                "__proto__",
-                "constructor",
-                "prototype",
-                "object"
-              ],
+              "guard": {
+                "kind": "literal-set",
+                "var": "key",
+                "literals": [
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ],
+                "ids": [
+                  "key",
+                  "__proto__",
+                  "constructor",
+                  "prototype"
+                ],
+                "file": "lodash.js",
+                "line": 3993,
+                "text": "if (key === '__proto__' || key === 'constructor' || key === 'prototype') {"
+              },
+              "sink": {
+                "kind": "call-with-key",
+                "file": "lodash.js",
+                "line": 4006,
+                "call": "assignValue",
+                "target": "nested",
+                "key": "key",
+                "text": "assignValue(nested, key, newValue)",
+                "score": 8
+              },
+              "substitution": null,
               "patched_files": [
-                "lodash.js",
-                "test/test.js"
+                "lodash.js"
               ],
-              "dropped_sinks": [],
-              "functions_scanned": 72
+              "patched_functions": [
+                {
+                  "id": "lodash.js:3978:baseSet",
+                  "file": "lodash.js",
+                  "name": "baseSet",
+                  "line": 3978,
+                  "end": 4010
+                }
+              ],
+              "guard_lines": [
+                "lodash.js:3993"
+              ],
+              "added_files": [
+                "lodash.js"
+              ],
+              "recognised": true
             },
-            "total": 0,
-            "candidates": [],
+            "total": 8,
+            "candidates": [
+              {
+                "kind": "duplicate",
+                "file": "dist/lodash.js",
+                "line": 3965,
+                "function": "baseSet",
+                "class": null,
+                "similarity": 0.894,
+                "of": "lodash.js:3978:baseSet",
+                "detail": "near-copy of lodash.js:3978:baseSet (89% similar), guard absent",
+                "guarded": false,
+                "tainted": true,
+                "reachable": false,
+                "public": false,
+                "path": [],
+                "id": "dist/lodash.js:3965:baseSet",
+                "rank": 5,
+                "confirmed": true,
+                "confirmed_by": {
+                  "probe": "zipobjectdeep-proto",
+                  "detail": "__proto__ path polluted Object.prototype",
+                  "scope": "module"
+                }
+              },
+              {
+                "file": "lodash.js",
+                "line": 2691,
+                "function": "baseClone",
+                "class": null,
+                "kind": "sibling",
+                "detail": "assignValue(result, key, baseClone)",
+                "guarded": false,
+                "guard_how": null,
+                "tainted": true,
+                "target_tainted": null,
+                "local_target": false,
+                "public": false,
+                "reachable": true,
+                "path": [
+                  "lodash.js:9:<anonymous>",
+                  "lodash.js:2620:baseClone"
+                ],
+                "rank": 3
+              },
+              {
+                "file": "lodash.js",
+                "line": 4800,
+                "function": "copyObject",
+                "class": null,
+                "kind": "sibling",
+                "detail": "assignValue(object, key, newValue)",
+                "guarded": false,
+                "guard_how": null,
+                "tainted": true,
+                "target_tainted": null,
+                "local_target": false,
+                "public": false,
+                "reachable": true,
+                "path": [
+                  "lodash.js:9:<anonymous>",
+                  "lodash.js:4780:copyObject"
+                ],
+                "rank": 3
+              },
+              {
+                "file": "dist/lodash.core.js",
+                "line": 997,
+                "function": "<anonymous>",
+                "class": null,
+                "kind": "sibling",
+                "detail": "assignValue(object, key, newValue)",
+                "guarded": false,
+                "guard_how": null,
+                "tainted": false,
+                "target_tainted": null,
+                "local_target": false,
+                "public": true,
+                "reachable": false,
+                "path": [],
+                "rank": 2,
+                "confirmed": false,
+                "confirmed_by": null
+              },
+              {
+                "file": "dist/lodash.js",
+                "line": 2691,
+                "function": "baseClone",
+                "class": null,
+                "kind": "sibling",
+                "detail": "assignValue(result, key, baseClone)",
+                "guarded": false,
+                "guard_how": null,
+                "tainted": true,
+                "target_tainted": null,
+                "local_target": false,
+                "public": false,
+                "reachable": false,
+                "path": [],
+                "rank": 1,
+                "confirmed": true,
+                "confirmed_by": {
+                  "probe": "zipobjectdeep-proto",
+                  "detail": "__proto__ path polluted Object.prototype",
+                  "scope": "module"
+                }
+              },
+              {
+                "file": "dist/lodash.js",
+                "line": 4780,
+                "function": "copyObject",
+                "class": null,
+                "kind": "sibling",
+                "detail": "assignValue(object, key, newValue)",
+                "guarded": false,
+                "guard_how": null,
+                "tainted": true,
+                "target_tainted": null,
+                "local_target": false,
+                "public": false,
+                "reachable": false,
+                "path": [],
+                "rank": 1,
+                "confirmed": true,
+                "confirmed_by": {
+                  "probe": "zipobjectdeep-proto",
+                  "detail": "__proto__ path polluted Object.prototype",
+                  "scope": "module"
+                }
+              },
+              {
+                "file": "dist/lodash.js",
+                "line": 12602,
+                "function": "createAssigner",
+                "class": null,
+                "kind": "sibling",
+                "detail": "assignValue(object, key, source[key])",
+                "guarded": false,
+                "guard_how": null,
+                "tainted": true,
+                "target_tainted": null,
+                "local_target": false,
+                "public": false,
+                "reachable": false,
+                "path": [],
+                "rank": 1,
+                "confirmed": true,
+                "confirmed_by": {
+                  "probe": "zipobjectdeep-proto",
+                  "detail": "__proto__ path polluted Object.prototype",
+                  "scope": "module"
+                }
+              },
+              {
+                "file": "lodash.js",
+                "line": 12628,
+                "function": "createAssigner",
+                "class": null,
+                "kind": "sibling",
+                "detail": "assignValue(object, key, source[key])",
+                "guarded": false,
+                "guard_how": null,
+                "tainted": true,
+                "target_tainted": null,
+                "local_target": false,
+                "public": false,
+                "reachable": false,
+                "path": [],
+                "rank": 1
+              }
+            ],
+            "notes": [
+              "lodash.js:4006 is the fixed site, guarded (literal comparison on key before the sink)"
+            ],
+            "reachability": {
+              "entries": [
+                "lodash.js"
+              ],
+              "functions": 1694,
+              "reachable": 430
+            },
             "engine_error": null,
             "semgrep": {
               "available": false
+            },
+            "confirmation": {
+              "entry": "lodash.js",
+              "tested": 2,
+              "confirmed": 1,
+              "scope": "module",
+              "runs": [
+                {
+                  "file": "dist/lodash.js",
+                  "lines": [
+                    3965,
+                    2691,
+                    4780,
+                    12602
+                  ],
+                  "confirmed": true,
+                  "probe": "zipobjectdeep-proto",
+                  "detail": "__proto__ path polluted Object.prototype",
+                  "scope": "module"
+                },
+                {
+                  "file": "dist/lodash.core.js",
+                  "lines": [
+                    997
+                  ],
+                  "confirmed": false,
+                  "probe": null,
+                  "detail": null,
+                  "scope": "module"
+                }
+              ]
             }
           },
           "dynamic": {
@@ -496,13 +832,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "__proto__ path polluted Object.prototype",
-                  "duration_ms": 28,
+                  "duration_ms": 23,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "__proto__ path was blocked",
-                  "duration_ms": 29,
+                  "duration_ms": 23,
                   "metrics": null
                 }
               }
@@ -520,7 +856,7 @@
         {
           "cve": "CVE-2021-23337",
           "repo": "lodash/lodash",
-          "generated_at": "2026-12-27T13:24:50.556Z",
+          "generated_at": "2026-12-31T11:02:36.215Z",
           "nvd": {
             "description": "Lodash versions prior to 4.17.21 are vulnerable to Command Injection via the template function.",
             "cvss": {
@@ -613,37 +949,110 @@
             "note": "no recognisable sink in the removed lines"
           },
           "variants": {
-            "engine": "js-scope-scan",
+            "engine": "js-token",
             "pattern": {
-              "sinks": [
-                "FUNC_ERROR_TEXT",
-                "Expected"
-              ],
-              "guards": [
-                "INVALID_TEMPL_VAR_ERROR_TEXT",
-                "Invalid",
-                "variable",
-                "option",
-                "passed",
-                "into",
-                "template",
-                "reForbiddenIdentifierChars",
-                "test",
-                "throw",
-                "Error"
-              ],
+              "guard": {
+                "kind": "regex-test",
+                "var": "variable",
+                "regexes": [
+                  "reForbiddenIdentifierChars"
+                ],
+                "literals": [],
+                "ids": [
+                  "reForbiddenIdentifierChars",
+                  "test",
+                  "variable"
+                ],
+                "file": "lodash.js",
+                "line": 14884,
+                "text": "else if (reForbiddenIdentifierChars.test(variable)) {"
+              },
+              "sink": {
+                "kind": "none"
+              },
+              "substitution": null,
               "patched_files": [
-                "lodash.js",
-                "test/test.js"
+                "lodash.js"
               ],
-              "dropped_sinks": [],
-              "functions_scanned": 72
+              "patched_functions": [
+                {
+                  "id": "lodash.js:9:<anonymous>",
+                  "file": "lodash.js",
+                  "name": "<anonymous>",
+                  "line": 9,
+                  "end": 17180
+                },
+                {
+                  "id": "lodash.js:14809:template",
+                  "file": "lodash.js",
+                  "name": "template",
+                  "line": 14809,
+                  "end": 14924
+                }
+              ],
+              "guard_lines": [
+                "lodash.js:14884"
+              ],
+              "added_files": [
+                "lodash.js"
+              ],
+              "recognised": true
             },
-            "total": 0,
-            "candidates": [],
+            "total": 1,
+            "candidates": [
+              {
+                "kind": "duplicate",
+                "file": "dist/lodash.js",
+                "line": 14796,
+                "function": "template",
+                "class": null,
+                "similarity": 0.971,
+                "of": "lodash.js:14809:template",
+                "detail": "near-copy of lodash.js:14809:template (97% similar), guard absent",
+                "guarded": false,
+                "tainted": true,
+                "reachable": false,
+                "public": false,
+                "path": [],
+                "id": "dist/lodash.js:14796:template",
+                "rank": 5,
+                "confirmed": true,
+                "confirmed_by": {
+                  "probe": "template-variable-injection",
+                  "detail": "code in the variable option executed",
+                  "scope": "module"
+                }
+              }
+            ],
+            "notes": [],
+            "reachability": {
+              "entries": [
+                "lodash.js"
+              ],
+              "functions": 1696,
+              "reachable": 430
+            },
             "engine_error": null,
             "semgrep": {
               "available": false
+            },
+            "confirmation": {
+              "entry": "lodash.js",
+              "tested": 1,
+              "confirmed": 1,
+              "scope": "module",
+              "runs": [
+                {
+                  "file": "dist/lodash.js",
+                  "lines": [
+                    14796
+                  ],
+                  "confirmed": true,
+                  "probe": "template-variable-injection",
+                  "detail": "code in the variable option executed",
+                  "scope": "module"
+                }
+              ]
             }
           },
           "dynamic": {
@@ -662,7 +1071,7 @@
                 "fixed": {
                   "triggered": false,
                   "detail": "variable option rejected (Invalid `variable` option passed into `_.template`)",
-                  "duration_ms": 29,
+                  "duration_ms": 24,
                   "metrics": null
                 }
               }
@@ -681,21 +1090,21 @@
     },
     {
       "repo": "chalk/ansi-regex",
-      "generated_at": "2026-12-27T13:24:56.544Z",
+      "generated_at": "2026-12-31T11:02:50.876Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
         "fixed": 1,
         "cannot_test": 0,
         "residuals": 0,
-        "variants": 4
+        "variants": 0
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2021-3807",
           "repo": "chalk/ansi-regex",
-          "generated_at": "2026-12-27T13:24:51.242Z",
+          "generated_at": "2026-12-31T11:02:44.972Z",
           "nvd": {
             "description": "ansi-regex is vulnerable to Inefficient Regular Expression Complexity",
             "cvss": {
@@ -776,59 +1185,49 @@
             "note": "no recognisable sink in the removed lines"
           },
           "variants": {
-            "engine": "js-scope-scan",
+            "engine": "js-token",
             "pattern": {
-              "sinks": [
-                "u001B",
-                "u009B",
-                "u0007"
-              ],
-              "guards": [],
+              "guard": {
+                "kind": "none",
+                "var": null,
+                "literals": [],
+                "ids": [],
+                "helpers": [],
+                "regexes": [],
+                "prefixes": []
+              },
+              "sink": {
+                "kind": "none"
+              },
+              "substitution": null,
               "patched_files": [
                 "index.js"
               ],
-              "dropped_sinks": [],
-              "functions_scanned": 5
+              "patched_functions": [
+                {
+                  "id": "index.js:1:ansiRegex",
+                  "file": "index.js",
+                  "name": "ansiRegex",
+                  "line": 1,
+                  "end": 8
+                }
+              ],
+              "guard_lines": [],
+              "added_files": [
+                "index.js"
+              ],
+              "recognised": false
             },
-            "total": 4,
-            "candidates": [
-              {
-                "engine": "scope-scan",
-                "file": "index.js",
-                "line": 1,
-                "function": "ansiRegex",
-                "sink": "u001B",
-                "missing_guard": true,
-                "in_patched_file": true
-              },
-              {
-                "engine": "scope-scan",
-                "file": "fixtures/view-codes.js",
-                "line": 14,
-                "function": "identifySupportedCodes",
-                "sink": "u001B",
-                "missing_guard": true,
-                "in_patched_file": false
-              },
-              {
-                "engine": "scope-scan",
-                "file": "fixtures/view-codes.js",
-                "line": 32,
-                "function": "displaySupport",
-                "sink": "u001B",
-                "missing_guard": true,
-                "in_patched_file": false
-              },
-              {
-                "engine": "scope-scan",
-                "file": "test.js",
-                "line": 63,
-                "function": "for",
-                "sink": "u001B",
-                "missing_guard": true,
-                "in_patched_file": false
-              }
-            ],
+            "total": 0,
+            "candidates": [],
+            "notes": [],
+            "reachability": {
+              "entries": [
+                "index.js"
+              ],
+              "functions": 4,
+              "reachable": 1
+            },
             "engine_error": null,
             "semgrep": {
               "available": false
@@ -843,20 +1242,20 @@
                 "note": "time budget on a crafted escape sequence",
                 "vuln": {
                   "triggered": true,
-                  "detail": "regex took 4281 ms on 50000 repeats (super-linear)",
-                  "duration_ms": 5149,
+                  "detail": "regex took 4758 ms on 50000 repeats (super-linear)",
+                  "duration_ms": 5665,
                   "metrics": {
-                    "worst_ms": 4281,
+                    "worst_ms": 4758,
                     "repeats": 50000
                   }
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "regex stayed under 1500 ms up to 40000 repeats (worst 1 ms)",
-                  "duration_ms": 25,
+                  "duration_ms": 18,
                   "metrics": {
                     "worst_ms": 1,
-                    "repeats": 8000
+                    "repeats": 100000
                   }
                 }
               }
@@ -875,21 +1274,21 @@
     },
     {
       "repo": "npm/node-semver",
-      "generated_at": "2026-12-27T13:25:01.174Z",
+      "generated_at": "2026-12-31T11:03:08.645Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
         "fixed": 1,
         "cannot_test": 0,
         "residuals": 0,
-        "variants": 3
+        "variants": 0
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2022-25883",
           "repo": "npm/node-semver",
-          "generated_at": "2026-12-27T13:24:56.687Z",
+          "generated_at": "2026-12-31T11:02:57.947Z",
           "nvd": {
             "description": "Versions of the package semver before 7.5.2 are vulnerable to Regular Expression Denial of Service (ReDoS) via the function new Range, when untrusted user data is provided as a range.\r\r\r",
             "cvss": {
@@ -1005,81 +1404,128 @@
             "note": "no recognisable sink in the removed lines"
           },
           "variants": {
-            "engine": "js-scope-scan",
+            "engine": "js-token",
             "pattern": {
-              "sinks": [
-                "parseRange",
-                "replaceTilde",
-                "replaceCaret",
-                "replaceXRange"
-              ],
-              "guards": [
-                "safeRe",
-                "raw",
-                "safe",
-                "value",
-                "index",
-                "RegExp",
-                "isGlobal",
-                "undefined",
-                "trim",
-                "split",
-                "join",
-                "map",
-                "parseRange",
-                "TypeError"
-              ],
+              "guard": {
+                "kind": "none",
+                "var": null,
+                "literals": [],
+                "ids": [],
+                "helpers": [],
+                "regexes": [],
+                "prefixes": []
+              },
+              "sink": {
+                "kind": "regex-use",
+                "unsafe_object": "re",
+                "safe_object": "safeRe",
+                "module_file": "internal/re.js",
+                "line": 26,
+                "text": "re[...] still exported beside safeRe[...]"
+              },
+              "substitution": {
+                "kind": "value-substitution",
+                "safe_object": "safeRe",
+                "unsafe_object": "re",
+                "module_file": "internal/re.js",
+                "file": "internal/re.js",
+                "line": 26
+              },
               "patched_files": [
                 "classes/comparator.js",
                 "classes/range.js",
                 "classes/semver.js",
                 "functions/coerce.js",
-                "internal/re.js",
-                "package.json",
-                "test/integration/whitespace.js",
-                "test/internal/re.js",
-                "test/map.js"
+                "internal/re.js"
               ],
-              "dropped_sinks": [
-                "map",
-                "trim",
-                "TypeError",
-                "join",
-                "split",
-                "replace"
+              "patched_functions": [
+                {
+                  "id": "classes/comparator.js:8:constructor",
+                  "file": "classes/comparator.js",
+                  "name": "constructor",
+                  "line": 8,
+                  "end": 32
+                },
+                {
+                  "id": "classes/range.js:3:constructor",
+                  "file": "classes/range.js",
+                  "name": "constructor",
+                  "line": 3,
+                  "end": 70
+                },
+                {
+                  "id": "classes/range.js:72:format",
+                  "file": "classes/range.js",
+                  "name": "format",
+                  "line": 72,
+                  "end": 78
+                },
+                {
+                  "id": "classes/range.js:260:replaceTildes",
+                  "file": "classes/range.js",
+                  "name": "replaceTildes",
+                  "line": 260,
+                  "end": 266
+                },
+                {
+                  "id": "classes/range.js:304:replaceCarets",
+                  "file": "classes/range.js",
+                  "name": "replaceCarets",
+                  "line": 304,
+                  "end": 310
+                },
+                {
+                  "id": "classes/range.js:365:replaceXRanges",
+                  "file": "classes/range.js",
+                  "name": "replaceXRanges",
+                  "line": 365,
+                  "end": 371
+                },
+                {
+                  "id": "classes/range.js:450:replaceStars",
+                  "file": "classes/range.js",
+                  "name": "replaceStars",
+                  "line": 450,
+                  "end": 456
+                },
+                {
+                  "id": "classes/range.js:458:replaceGTE0",
+                  "file": "classes/range.js",
+                  "name": "replaceGTE0",
+                  "line": 458,
+                  "end": 463
+                },
+                {
+                  "id": "internal/re.js:12:createToken",
+                  "file": "internal/re.js",
+                  "name": "createToken",
+                  "line": 12,
+                  "end": 28
+                }
               ],
-              "functions_scanned": 58
+              "guard_lines": [],
+              "added_files": [
+                "classes/comparator.js",
+                "classes/range.js",
+                "classes/semver.js",
+                "functions/coerce.js",
+                "internal/re.js"
+              ],
+              "recognised": true
             },
-            "total": 3,
-            "candidates": [
-              {
-                "engine": "scope-scan",
-                "file": "classes/range.js",
-                "line": 238,
-                "function": "parseComparator",
-                "sink": "replaceTilde",
-                "missing_guard": true,
-                "in_patched_file": true
-              },
-              {
-                "engine": "scope-scan",
-                "file": "classes/range.js",
-                "line": 268,
-                "function": "replaceTilde",
-                "sink": "replaceTilde",
-                "missing_guard": true,
-                "in_patched_file": true
-              },
-              {
-                "engine": "scope-scan",
-                "file": "classes/range.js",
-                "line": 312,
-                "function": "replaceCaret",
-                "sink": "replaceCaret",
-                "missing_guard": true,
-                "in_patched_file": true
-              }
+            "total": 0,
+            "candidates": [],
+            "notes": [
+              "no module imports the unsanitised \"re\"",
+              "no site in the tree matches the sink shape"
             ],
+            "reachability": {
+              "entries": [
+                "index.js"
+              ],
+              "functions": 58,
+              "reachable": 37
+            },
             "engine_error": null,
             "semgrep": {
               "available": false
@@ -1094,17 +1540,17 @@
                 "note": "validRange on a caret range padded with spaces",
                 "vuln": {
                   "triggered": true,
-                  "detail": "validRange took 3255 ms on 100000 padding spaces (super-linear)",
-                  "duration_ms": 4301,
+                  "detail": "validRange took 3220 ms on 100000 padding spaces (super-linear)",
+                  "duration_ms": 4191,
                   "metrics": {
-                    "worst_ms": 3255,
+                    "worst_ms": 3220,
                     "spaces": 100000
                   }
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "validRange stayed under 1500 ms up to 100000 spaces (worst 1 ms)",
-                  "duration_ms": 36,
+                  "duration_ms": 27,
                   "metrics": {
                     "worst_ms": 1,
                     "spaces": 5000
@@ -1126,21 +1572,21 @@
     },
     {
       "repo": "json5/json5",
-      "generated_at": "2026-12-27T13:25:01.484Z",
+      "generated_at": "2026-12-31T11:03:09.331Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
         "fixed": 1,
         "cannot_test": 0,
         "residuals": 0,
-        "variants": 1
+        "variants": 0
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2022-46175",
           "repo": "json5/json5",
-          "generated_at": "2026-12-27T13:25:01.267Z",
+          "generated_at": "2026-12-31T11:03:08.981Z",
           "nvd": {
             "description": "JSON5 is an extension to the popular JSON file format that aims to be easier to write and maintain by hand (e.g. for config files). The `parse` method of the JSON5 library before and including versions 1.0.1 and 2.2.1 does not restrict parsing of keys named `__proto__`, allowing specially crafted strings to pollute the prototype of the resulting object. This vulnerability pollutes the prototype of the object returned by `JSON5.parse` and not the global Object prototype, which is the commonly understood definition of Prototype Pollution. However, polluting the prototype of a single object can have significant security impact for an application if the object is later used in trusted operations. This vulnerability could allow an attacker to set arbitrary and unexpected keys on the object returned from `JSON5.parse`. The actual impact will depend on how applications utilize the returned object and how they filter unwanted keys, but could include denial of service, cross-site scripting, elevation of privilege, and in extreme cases, remote code execution. `JSON5.parse` should restrict parsing of `__proto__` keys when parsing JSON strings to objects. As a point of reference, the `JSON.parse` method included in JavaScript ignores `__proto__` keys. Simply changing `JSON5.parse` to `JSON.parse` in the examples above mitigates this vulnerability. This vulnerability is patched in json5 versions 1.0.2, 2.2.2, and later.",
             "cvss": {
@@ -1248,53 +1694,71 @@
             "note": "no recognisable sink in the removed lines"
           },
           "variants": {
-            "engine": "js-scope-scan",
+            "engine": "js-token",
             "pattern": {
-              "sinks": [
-                "internalize",
-                "key",
-                "replacement",
-                "reviver",
-                "delete",
-                "parent"
-              ],
-              "guards": [
-                "https",
-                "github",
-                "com",
-                "json5",
-                "issues",
-                "Array",
-                "isArray",
-                "length",
-                "String",
-                "Object",
-                "defineProperty",
-                "internalize"
-              ],
-              "patched_files": [
-                "CHANGELOG.md",
-                "lib/parse.js",
-                "test/parse.js"
-              ],
-              "dropped_sinks": [
-                "value",
-                "undefined"
-              ],
-              "functions_scanned": 38
-            },
-            "total": 1,
-            "candidates": [
-              {
-                "engine": "scope-scan",
+              "guard": {
+                "kind": "safe-write",
                 "file": "lib/parse.js",
-                "line": 849,
-                "function": "beforePropertyName",
-                "sink": "key",
-                "missing_guard": true,
-                "in_patched_file": true
-              }
+                "line": 52,
+                "text": "Object.defineProperty(value, key, {",
+                "var": null,
+                "literals": [],
+                "ids": [],
+                "helpers": [],
+                "regexes": [],
+                "prefixes": []
+              },
+              "sink": {
+                "kind": "computed-write",
+                "file": "lib/parse.js",
+                "line": 50,
+                "target": "value",
+                "key": "key",
+                "keyLiteral": false,
+                "text": "value[key] = replacement",
+                "from_removed": true,
+                "score": 5
+              },
+              "substitution": null,
+              "patched_files": [
+                "lib/parse.js"
+              ],
+              "patched_functions": [
+                {
+                  "id": "lib/parse.js:42:internalize",
+                  "file": "lib/parse.js",
+                  "name": "internalize",
+                  "line": 42,
+                  "end": 78
+                },
+                {
+                  "id": "lib/parse.js:962:push",
+                  "file": "lib/parse.js",
+                  "name": "push",
+                  "line": 962,
+                  "end": 1025
+                }
+              ],
+              "guard_lines": [
+                "lib/parse.js:45"
+              ],
+              "added_files": [
+                "lib/parse.js"
+              ],
+              "recognised": true
+            },
+            "total": 0,
+            "candidates": [],
+            "notes": [
+              "no site in the tree matches the sink shape"
             ],
+            "reachability": {
+              "entries": [
+                "lib/index.js"
+              ],
+              "functions": 31,
+              "reachable": 10
+            },
             "engine_error": null,
             "semgrep": {
               "available": false
@@ -1310,13 +1774,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "parsed object inherited __proto__ payload (no own __proto__ key)",
-                  "duration_ms": 74,
+                  "duration_ms": 26,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "__proto__ handled as an own key (inherited=false, own=true)",
-                  "duration_ms": 21,
+                  "duration_ms": 16,
                   "metrics": null
                 }
               }
@@ -1335,21 +1799,21 @@
     },
     {
       "repo": "psf/requests",
-      "generated_at": "2026-12-27T13:25:01.902Z",
+      "generated_at": "2026-12-31T11:03:10.411Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
         "fixed": 1,
         "cannot_test": 0,
         "residuals": 0,
-        "variants": 0
+        "variants": 2
       },
       "residuals": [],
       "results": [
         {
           "cve": "CVE-2023-32681",
           "repo": "psf/requests",
-          "generated_at": "2026-12-27T13:25:01.525Z",
+          "generated_at": "2026-12-31T11:03:09.818Z",
           "nvd": {
             "description": "Requests is a HTTP library. Since Requests 2.3.0, Requests has been leaking Proxy-Authorization headers to destination servers when redirected to an HTTPS endpoint. This is a product of how we use `rebuild_proxies` to reattach the `Proxy-Authorization` header to requests. For HTTP connections sent through the tunnel, the proxy will identify the header in the request itself and remove it prior to forwarding to the destination server. However when sent over HTTPS, the `Proxy-Authorization` header must be sent in the CONNECT request as the proxy has no visibility into the tunneled request. This results in Requests forwarding proxy credentials to the destination server unintentionally, allowing a malicious actor to potentially exfiltrate sensitive information. This issue has been patched in version 2.31.0.",
             "cvss": {
@@ -1441,23 +1905,105 @@
           "variants": {
             "engine": "python-ast",
             "pattern": {
-              "sinks": [],
-              "guards": [
-                "scheme",
-                "startswith",
-                "https",
-                "username",
-                "password"
-              ],
+              "guard": {
+                "kind": "prefix-check",
+                "var": "scheme",
+                "prefixes": [
+                  "https",
+                  "https"
+                ],
+                "literals": [
+                  "https"
+                ],
+                "ids": [
+                  "scheme",
+                  "startswith",
+                  "https",
+                  "username",
+                  "password"
+                ],
+                "file": "requests/sessions.py",
+                "line": 329,
+                "text": "if not scheme.startswith('https') and username and password:"
+              },
+              "sink": {
+                "kind": "literal-key-write",
+                "file": "requests/sessions.py",
+                "line": 330,
+                "target": "headers",
+                "key": "Proxy-Authorization",
+                "keyLiteral": true,
+                "text": "headers[\"Proxy-Authorization\"] = _basic_auth_str, username, password",
+                "score": 7
+              },
+              "substitution": null,
               "patched_files": [
-                "requests/sessions.py",
-                "tests/test_requests.py"
+                "requests/sessions.py"
               ],
-              "dropped_sinks": [],
-              "functions_scanned": 238
+              "patched_functions": [
+                {
+                  "id": "requests/sessions.py:303:rebuild_proxies",
+                  "file": "requests/sessions.py",
+                  "name": "rebuild_proxies",
+                  "line": 303,
+                  "end": 332
+                }
+              ],
+              "guard_lines": [
+                "requests/sessions.py:329"
+              ],
+              "added_files": [
+                "requests/sessions.py"
+              ],
+              "recognised": true
             },
-            "total": 0,
-            "candidates": [],
+            "total": 2,
+            "candidates": [
+              {
+                "file": "requests/adapters.py",
+                "line": 430,
+                "function": "proxy_headers",
+                "class": "HTTPAdapter",
+                "kind": "sibling",
+                "detail": "headers[\"Proxy-Authorization\"] = _basic_auth_str, username, password",
+                "guarded": false,
+                "guard_how": null,
+                "tainted": true,
+                "target_tainted": false,
+                "local_target": true,
+                "public": true,
+                "reachable": false,
+                "path": [],
+                "rank": 3
+              },
+              {
+                "file": "requests/auth.py",
+                "line": 103,
+                "function": "__call__",
+                "class": "HTTPProxyAuth",
+                "kind": "sibling",
+                "detail": "r[\"Proxy-Authorization\"] = _basic_auth_str, self, self",
+                "guarded": false,
+                "guard_how": null,
+                "tainted": true,
+                "target_tainted": true,
+                "local_target": false,
+                "public": true,
+                "reachable": false,
+                "path": [],
+                "rank": 3
+              }
+            ],
+            "notes": [
+              "requests/sessions.py:330 is the fixed site, guarded (prefix check for \"https\" before the sink)"
+            ],
+            "reachability": {
+              "entries": [
+                "requests/__init__.py"
+              ],
+              "functions": 238,
+              "reachable": 11
+            },
             "engine_error": null,
             "semgrep": {
               "available": false
@@ -1473,13 +2019,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "Proxy-Authorization was added to an HTTPS request (credentials would travel to the origin)",
-                  "duration_ms": 81,
+                  "duration_ms": 70,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "Proxy-Authorization was not added to the HTTPS request",
-                  "duration_ms": 81,
+                  "duration_ms": 71,
                   "metrics": null
                 }
               }
@@ -1498,7 +2044,7 @@
     },
     {
       "repo": "pallets/jinja",
-      "generated_at": "2026-12-27T13:25:02.378Z",
+      "generated_at": "2026-12-31T11:03:18.587Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
@@ -1512,7 +2058,7 @@
         {
           "cve": "CVE-2024-22195",
           "repo": "pallets/jinja",
-          "generated_at": "2026-12-27T13:25:01.923Z",
+          "generated_at": "2026-12-31T11:03:17.779Z",
           "nvd": {
             "description": "Jinja is an extensible templating engine. Special placeholders in the template allow writing code similar to Python syntax. It is possible to inject arbitrary HTML attributes into the rendered HTML template, potentially leading to Cross-Site Scripting (XSS). The Jinja `xmlattr` filter can be abused to inject arbitrary HTML attribute keys and values, bypassing the auto escaping mechanism and potentially leading to XSS. It may also be possible to bypass attribute validation checks if they are blacklist-based.",
             "cvss": {
@@ -1617,40 +2163,66 @@
           "variants": {
             "engine": "python-ast",
             "pattern": {
-              "sinks": [],
-              "guards": [
-                "_space_re",
-                "compile",
-                "flags",
-                "ASCII",
-                "search",
-                "ValueError",
-                "Spaces",
-                "are",
-                "allowed",
-                "attributes",
-                "append",
-                "items",
-                "escape",
-                "join"
-              ],
+              "guard": {
+                "kind": "regex-test",
+                "var": "key",
+                "regexes": [
+                  "_space_re"
+                ],
+                "literals": [],
+                "ids": [
+                  "_space_re",
+                  "search",
+                  "key"
+                ],
+                "file": "src/jinja2/filters.py",
+                "line": 290,
+                "text": "if _space_re.search(key) is not None:",
+                "helpers": []
+              },
+              "sink": {
+                "kind": "fstring-attr",
+                "file": "src/jinja2/filters.py",
+                "line": 291,
+                "call": null,
+                "key": "key",
+                "text": "f-string interpolating key",
+                "score": 8
+              },
+              "substitution": null,
               "patched_files": [
-                "CHANGES.rst",
-                "src/jinja2/filters.py",
-                "tests/test_filters.py"
+                "src/jinja2/filters.py"
               ],
-              "dropped_sinks": [
-                "join",
-                "escape",
-                "items",
-                "key",
-                "value",
-                "Undefined"
+              "patched_functions": [
+                {
+                  "id": "src/jinja2/filters.py:255:do_xmlattr",
+                  "file": "src/jinja2/filters.py",
+                  "name": "do_xmlattr",
+                  "line": 255,
+                  "end": 303
+                }
               ],
-              "functions_scanned": 768
+              "guard_lines": [
+                "src/jinja2/filters.py:287",
+                "src/jinja2/filters.py:290"
+              ],
+              "added_files": [
+                "src/jinja2/filters.py"
+              ],
+              "recognised": true
             },
             "total": 0,
             "candidates": [],
+            "notes": [
+              "src/jinja2/filters.py:293 is the fixed site, guarded (regex check on key before the sink)"
+            ],
+            "reachability": {
+              "entries": [
+                "src/jinja2/__init__.py"
+              ],
+              "functions": 764,
+              "reachable": 15
+            },
             "engine_error": null,
             "semgrep": {
               "available": false
@@ -1666,13 +2238,13 @@
                 "vuln": {
                   "triggered": true,
                   "detail": "attribute injection possible: '<div  a b=\"c\"></div>'",
-                  "duration_ms": 42,
+                  "duration_ms": 61,
                   "metrics": null
                 },
                 "fixed": {
                   "triggered": false,
                   "detail": "key with a space rejected (ValueError: Spaces are not allowed in attributes: 'a b')",
-                  "duration_ms": 43,
+                  "duration_ms": 59,
                   "metrics": null
                 }
               }
@@ -1691,7 +2263,7 @@
     },
     {
       "repo": "tlsfuzzer/python-ecdsa",
-      "generated_at": "2026-12-27T13:25:07.208Z",
+      "generated_at": "2026-12-31T11:03:25.538Z",
       "counts": {
         "total": 1,
         "bypassable": 0,
@@ -1705,7 +2277,7 @@
         {
           "cve": "CVE-2024-23342",
           "repo": "tlsfuzzer/python-ecdsa",
-          "generated_at": "2026-12-27T13:25:07.202Z",
+          "generated_at": "2026-12-31T11:03:25.534Z",
           "nvd": {
             "description": "The `ecdsa` PyPI package is a pure Python implementation of ECC (Elliptic Curve Cryptography) with support for ECDSA (Elliptic Curve Digital Signature Algorithm), EdDSA (Edwards-curve Digital Signature Algorithm) and ECDH (Elliptic Curve Diffie-Hellman). Versions 0.18.0 and prior are vulnerable to the Minerva attack. As of time of publication, no known patched version exists.",
             "cvss": {
